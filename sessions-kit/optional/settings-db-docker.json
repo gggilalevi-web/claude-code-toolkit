@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(supabase db reset)",
+      "Bash(npx supabase db reset)"
+    ],
+    "deny": [
+      "Bash(supabase start*)",
+      "Bash(supabase stop*)",
+      "Bash(supabase db reset *--linked*)",
+      "Bash(supabase db reset *--db-url*)",
+      "Bash(supabase db push*)",
+      "Bash(npx supabase start*)",
+      "Bash(npx supabase stop*)",
+      "Bash(npx supabase db reset *--linked*)",
+      "Bash(npx supabase db reset *--db-url*)",
+      "Bash(npx supabase db push*)",
+      "Bash(docker*)"
+    ]
+  }
+}
