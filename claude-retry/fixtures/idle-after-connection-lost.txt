@@ -1,0 +1,12 @@
+● Desktop audit looks clean overall.
+
+  Read 1 file, ran 1 shell command
+
+● API Error: Connection lost mid-response. The response above may be incomplete.
+
+✻ Baked for 5m 52s · done 10:24 PM
+
+────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────
+  ? for shortcuts
