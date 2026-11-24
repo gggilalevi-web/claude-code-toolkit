@@ -1,0 +1,12 @@
+● API Error: Connection lost mid-response.
+
+✻ Baked for 5m 52s · done 10:24 PM
+
+❯ try again
+
+✻ Doodling… (4s · thinking with high effort)
+
+────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────
+  esc to interrupt

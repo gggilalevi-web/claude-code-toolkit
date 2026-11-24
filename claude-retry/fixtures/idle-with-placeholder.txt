@@ -1,0 +1,6 @@
+● API Error: Connection lost mid-response. The response above may be incomplete.
+
+────────────────────────────────────────────────────────────
+❯ [2mTry "fix lint errors"[0m
+────────────────────────────────────────────────────────────
+  ? for shortcuts
