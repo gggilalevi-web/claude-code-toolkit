@@ -363,7 +363,8 @@ if [ -f "$root/.claude/hooks/wait-for-reply.sh" ] && [ -f "$root/sessions-kit/in
   )
   tz=$(sed -n 's/^SESSIONS_TZ=//p' "$root/scripts/session/config.sh")
   out=$("$HERE/install.sh" "$d" --here --tz "$tz" 2>&1)
-  check "toolkit root's installed copy matches the kit (re-install: nothing to change)" 'grep -q "Nothing to change" <<<"$out"' "$out"
+  check "toolkit root's installed copy matches the kit (re-install: all unchanged, nothing kept)" \
+    'grep -q "Nothing to change" <<<"$out" && grep -qE "^Files: 0 added, 0 replaced, [0-9]+ unchanged, 0 kept\.$" <<<"$out" && grep -q "CLAUDE.md  unchanged" <<<"$out"' "$out"
 else
   echo "skip (no installed copy next to sessions-kit/)"
 fi
