@@ -3,10 +3,12 @@
 - Branch: s/release-prep
 - Allowed scope: README.md, GETTING-STARTED.md (new), install.sh and test.sh at the root (new), project-docs/** (new), skills/ only for links; a local branch `history-clean` (never pushed by the session)
 - IDs: release-prep
-- Status: in progress
+- Status: waiting
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
+1. PR #6 (release-fixes) ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/6. Merge? Recommendation: yes.
+2. `git filter-repo` isn't installed on this server. Recommendation: let me use the built-in `git filter-branch` instead (`--env-filter` for the email, `--tree-filter` with `sed` for the two names, which is fine for a repo this small). It needs no install, gives the same result, and gets the same checks. Alternative: you run `sudo apt install git-filter-repo` first and I use `--replace-text`. Reply "filter-branch" or "installed".
 
 ## Log
 - claimed
@@ -14,6 +16,7 @@
 - PR #5 opened; asked for merge approval
 - reply 001 received: PR #5 merged by the planning chat; both names to be replaced; release-fixes PR first
 - release-fixes committed (skill rule 2, GETTING-STARTED line, final toolkit-autostart handoff); tests pass
+- PR #6 opened; asked for merge approval and the filter tool
 
 ## What changed
 **Follow-up PR (release-fixes, reply 001):**
