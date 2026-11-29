@@ -45,6 +45,8 @@ The plan branch is an orphan branch that is never merged. Prompts start with `Se
 
 Stack-specific extras (npm allow rules, database/Docker denies, a Vercel "deploy main only" file, pinning a model) are in [`optional/`](optional/README.md). They are not installed. Copy them by hand.
 
+Optional add-on: [`session-autostart`](../session-autostart/) starts a released session by itself (a `go/<date>/<N>` marker on `plan`), so nobody has to type `s N` on the server.
+
 ## Requirements
 
 - Linux (tested on Ubuntu), bash 4+, git, GNU coreutils (`date -d`).
