@@ -9,7 +9,7 @@
 | תיקייה | מה הוא עושה | דרישות |
 |---|---|---|
 | [`claude-retry`](claude-retry/) | כשסשן של Claude Code נתקע על שגיאת API חולפת (`Connection lost`, `Overloaded`, 5xx), מקליד בשבילך `try again`. בודק קודם שה-API באמת זמין, ומנסה שוב אחרי 1, 3 ו-10 דקות לפני שהוא משאיר לך את הטיפול. | Linux עם systemd user services, tmux, python3, curl. Claude Code שרץ בתוך tmux |
-| `sessions-kit` | בקרוב: הקמה וניהול של סשנים מקבילים, ענף ו-worktree לכל סשן, קובץ handoff וערוץ תשובות | בקרוב |
+| [`sessions-kit`](sessions-kit/) | כמה סשנים של Claude Code במקביל על אותו repo, כל אחד ב-worktree ובענף משלו. ענף `plan` משמש ערוץ לפרומפטים ולתשובות, וכל סשן כותב קובץ handoff משלו. Stop hook מחכה לתשובה וממשיך את הסשן לבד, וכשהוא מפסיק להאזין הוא אומר את זה במפורש. יש פקודת `s N`, חסימות לדחיפה ל-main ולדחיפה בכוח, ו-`stats.sh` שמודד כמה זמן סשנים באמת לוקחים. מתקינים עם `install.sh` שפותח PR ב-repo היעד | Linux, git, gh מחובר, Claude Code, ‏jq. מומלץ tmux |
 | `coordinator` | בקרוב: artifact ב-claude.ai שמתאם בין הסשנים | בקרוב |
 | `skills` | בקרוב: skills לעבודה עם השיטה | בקרוב |
 
