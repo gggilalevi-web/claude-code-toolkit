@@ -3,17 +3,17 @@
 - Branch: s/toolkit-autostart
 - Allowed scope: session-autostart/**, root README.md row for session-autostart; setup-repo bootstrap.sh and README mentions (branch autostart-from-toolkit, in a worktree)
 - IDs: toolkit-autostart
-- Status: waiting
+- Status: done
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
-1. PR #4 ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/4. Merge? Recommendation: yes. Then run the switch block (Open items 1), and merge the setup-repo PR only after step 3 checks out.
-2. setup-repo PR #6 ready: https://github.com/gggilalevi-web/setup-repo/pull/6 (exact switch commands in its body). Merge? Recommendation: yes, but only at step 4 of the switch, after it is verified. Reply "Approved, merge" for both, or tell me which.
+1. setup-repo PR #6: merged by the planning chat after the switch
 
 ## Log
 - claimed
 - toolkit change pushed; setup-repo branch autostart-from-toolkit pushed (worktree ../setup-repo-autostart)
 - PRs opened: toolkit #4, setup-repo #6; asked for merge approval
+- reply 001 received: toolkit PR #4 already merged; setup-repo PR #6 left for the planning chat; worktrees removed
 
 ## What changed
 - `session-autostart/` (moved from setup-repo, made generic):

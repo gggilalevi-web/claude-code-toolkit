@@ -9,6 +9,7 @@ Skills for claude.ai that teach the chat side of the parallel-sessions method.
 What it covers, each as a short rule with its reason:
 
 - prompts go to `plan:prompts/<date>/<N>.md`, never into the chat; the chat gives one line and `s N`
+- with session-autostart watching the repo, the chat starts sessions itself with a `go/<date>/<N>` marker and checks that they claimed their branch
 - a new repo gets the session channel first
 - the daily plan is a queue, with estimates from `stats.sh` data only
 - lanes and parallelism (at most 2 feature sessions, foundation before fan-out)
