@@ -48,6 +48,7 @@ skills/install.sh ~/Downloads   # בונה parallel-sessions.zip
   ```bash
   session-autostart/install.sh ~/projects/my-repo
   ```
+  מרגע שהוא מותקן, הצ'אט המתכנן מפעיל את הסשנים בעצמו: כותב סימון `go/<date>/<N>` בענף `plan` ובודק שהסשן התחיל. אומרים לו פעם אחת שה-repo במעקב.
 - ‏[claude-retry](claude-retry/README.md): כשסשן נתקע על ניתוק או על שגיאת API חולפת, מקליד בשבילכם `try again`:
   ```bash
   claude-retry/install.sh

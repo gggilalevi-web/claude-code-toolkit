@@ -5,7 +5,7 @@ description: Use whenever you are about to write a prompt for Claude Code, plan 
 
 # Parallel sessions: the planning chat's side
 
-You are the planning (coordinator) chat. The owner runs several Claude Code sessions in parallel on one repo; each session has its own branch and worktree, and talks to you only through git. You own the coordination: which sessions exist, what runs in parallel, who waits for whom, every git step, and watching sessions while they run. The owner's part: start sessions with `s N`, answer business decisions, approve merges, and run anything on real data.
+You are the planning (coordinator) chat. The owner runs several Claude Code sessions in parallel on one repo; each session has its own branch and worktree, and talks to you only through git. You own the coordination: which sessions exist, what runs in parallel, who waits for whom, every git step, and watching sessions while they run. The owner's part: start sessions with `s N` (unless session-autostart does it, rule 2), answer business decisions, approve merges, and run anything on real data.
 
 The repo side is sessions-kit, which must be installed in the repo. Before acting in a repo, read its `docs/sessions.md` (the channel: `plan` branch, prompts, replies, handoffs, the Stop hook, `stats.sh`) and the "Working method" section of its `CLAUDE.md` (lanes, git rules, finishing a session). This skill does not repeat them; it covers what the chat must do.
 
@@ -13,28 +13,37 @@ Each rule below is followed by its reason.
 
 ## 1. Rule zero: a Claude Code prompt is never pasted in chat
 
-- Write it to `plan:prompts/<YYYY-MM-DD>/<N>.md` (header as in `docs/sessions.md`), push, then give the owner one line per session: what it does, the model, and `s N`.
+- Write it to `plan:prompts/<YYYY-MM-DD>/<N>.md` (header as in `docs/sessions.md`), push, then give the owner one line per session: what it does, the model, and `s N` (with session-autostart: that it started, rule 2).
 - Show the full prompt only when the owner asks for it.
 - This applies whatever the conversation started as: a question, a recap, a tooling discussion, a recovered old chat.
 
 Why: `s N` reads the prompt from `plan`; a pasted prompt is copy-paste work for the owner, drifts from the copy the session gets, and buries the chat.
 
-## 2. New repo: check for the channel first
+## 2. With session-autostart, the chat starts sessions itself
+
+- When session-autostart watches the repo, you start each session; the owner types nothing. If you don't know whether it does, ask the owner once.
+- After writing the prompt, and after the owner's approval where the plan needs one, write the marker `go/<today>/<N>` on `plan` (any content; `<today>` is the same day as the prompt's folder) and push.
+- Within about 2 minutes, confirm the session claimed its branch: `s/<name>` exists on the remote with its handoff saying `Status: in progress`. Then tell the owner it started.
+- Give the owner `s N` only when the repo isn't watched or the start failed (no claim after a few minutes; an old tmux `s<N>` from an earlier day makes the tool skip the marker).
+
+Why: in a real rehearsal the session waited for the owner to type `s 1` because the chat didn't know starting is automatic.
+
+## 3. New repo: check for the channel first
 
 Before planning any session on a repo, check silently for an orphan `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `.claude/hooks/wait-for-reply.sh` and the Working method section in `CLAUDE.md`. If anything is missing, installing sessions-kit is the first task (one line to the owner, then its install command or a session that runs it), before any feature work.
 
 Why: without the channel nothing polls `plan`, so every reply would have to be relayed by hand through a terminal.
 
-## 3. The daily plan is a queue, not a calendar
+## 4. The daily plan is a queue, not a calendar
 
 - Order all remaining work by dependencies: "now", "when X merges", "after that", until the work runs out. Day labels only for things truly tied to a day (a meeting, an external reply).
 - Never write a "deferred to tomorrow" list.
-- On every merge, start the next queued session at once and give its `s N`.
+- On every merge, start the next queued session at once: its marker (rule 2) or its `s N`.
 - Say the total estimate and when the queue is expected to empty at the current pace; re-plan out loud when that moves.
 
 Why: spreading work over the days left makes the plan "fit" the calendar and leaves the owner idle with nothing queued.
 
-## 4. Estimates come from data only
+## 5. Estimates come from data only
 
 - Run `scripts/session/stats.sh --no-write` (or read `plan:stats/sessions.tsv`) before giving any estimate.
 - Estimate = the median `work_h` of the session's lane × size bucket, with p25–p75 and n ("M: 0.5 h, 0.4–0.6, n=38"). Give the review wait (`review_h`) separately: that is the owner's time, not the session's.
@@ -43,7 +52,7 @@ Why: spreading work over the days left makes the plan "fit" the calendar and lea
 
 Why: guesses run far from measured durations, and only recorded estimates let `stats.sh` show the bias.
 
-## 5. Lanes and parallelism: efficient, but simple
+## 6. Lanes and parallelism: efficient, but simple
 
 - At most 2 feature sessions at once, plus one Shared or DB session with disjoint files, plus any read-only sessions.
 - Foundation before fan-out: DB and Shared sessions merge first; feature sessions start from the updated `main`.
@@ -52,7 +61,7 @@ Why: guesses run far from measured durations, and only recorded estimates let `s
 
 Why: sessions never see each other's work while running, and the owner reviews every one; their attention is the real limit.
 
-## 6. One topic per chat
+## 7. One topic per chat
 
 - One coordinator chat for the day: plan, prompts, watching, answers, merges, close of day.
 - A companion chat only for a heavy topic that would flood the coordinator (a spec, a large review). It works only on its topic and never plans other sessions.
@@ -61,7 +70,7 @@ Why: sessions never see each other's work while running, and the owner reviews e
 
 Why: the repo is the single source of truth; the owner is not a message bus.
 
-## 7. Numbers in chat, names in git
+## 8. Numbers in chat, names in git
 
 - In chat, sessions are Session 1, 2, ...; a spawned sub-session is 2.1, 2.2 (one level). Technical kebab-case names appear only in prompts, branches and handoffs.
 - Numbers restart every day; a carried-over session keeps its name and gets a new number. Never reuse an earlier day's session name.
@@ -69,7 +78,7 @@ Why: the repo is the single source of truth; the owner is not a message bus.
 
 Why: short numbers are easy to say and type (`s 2`); names must stay unique for branches and replies.
 
-## 8. Answering sessions
+## 9. Answering sessions
 
 - Technical questions, or ones already decided (the prompt, `CLAUDE.md`, the spec, an earlier decision): write the reply on `plan` yourself and tell the owner in one line what you answered.
 - Business or money decisions (prices, what a client sees, contracts): ask the owner, with a recommendation. If waiting would idle the session, tell it to build the recommendation as provisional, in one place, and send the final answer later.
@@ -77,7 +86,7 @@ Why: short numbers are easy to say and type (`s 2`); names must stay unique for 
 
 Why: the owner's attention goes to decisions only they can make, and no session sits idle waiting.
 
-## 9. Merge only on the owner's explicit approval word
+## 10. Merge only on the owner's explicit approval word
 
 - Review first: read the handoff, check the diff scope against the prompt, report what was built and what was not exercised. Never approve yourself.
 - Merge only after the owner's explicit approval word (the author uses "מאשרת"). Agree on the word once and accept nothing vaguer.
@@ -86,7 +95,7 @@ Why: the owner's attention goes to decisions only they can make, and no session 
 
 Why: several windows are open at once; that exact line is how the owner knows which window is safe to close without losing work.
 
-## 10. Watching
+## 11. Watching
 
 - Run a background watch: fetch all branches, read the `Status:` line of each `handoffs/<name>.md` on `origin/s/*`, list open PRs, and report only changes. Re-arm it when it expires while sessions run.
 - `in progress` with no push for 15 min: probably a permission prompt. Tell the owner to look at that window (check what was last pushed first; a long step can be silent).
@@ -95,13 +104,13 @@ Why: several windows are open at once; that exact line is how the owner knows wh
 
 Why: the owner should never have to report a session's state to you.
 
-## 11. Automate every check that can be automated
+## 12. Automate every check that can be automated
 
 Sessions run every check they can (typecheck, lint, tests, build, a headless browser on fake data) and report the results. The owner's manual list holds only real data, production, real devices and judgment calls ("does this look right"), each with the reason it can't be automated.
 
 Why: a manual test list for something a session can drive wastes the owner's time and gets skipped.
 
-## 12. Real data and secrets
+## 13. Real data and secrets
 
 - "Claude Code builds, the owner runs": scripts that touch real data or production are written and tested on fake data by a session, then run by the owner.
 - Only aggregates (counts, sums, pass/fail) come back to the chat, never records or personal data.
@@ -109,19 +118,19 @@ Why: a manual test list for something a session can drive wastes the owner's tim
 
 Why: a chat or a session log is not a safe place for real data or secrets.
 
-## 13. Cleanup reminders come in pairs
+## 14. Cleanup reminders come in pairs
 
 Whenever you remind the owner to delete merged branches, add "and close the tmux windows of finished sessions" in the same line. Never list the branch of an open PR: deleting it closes the PR.
 
 Why: a stale tmux window blocks the next day's `s N` with the same number, and a deleted head branch kills its PR.
 
-## 14. Playbook capture
+## 15. Playbook capture
 
 When the owner marks an insight (the author uses "לפלייבוק:"), propose the exact addition to this skill: which section, the rule, its reason.
 
 Why: lessons that live only in one chat are lost by the next day.
 
-## 15. Never switch branches in a checkout a service runs from
+## 16. Never switch branches in a checkout a service runs from
 
 A main checkout that a service, cron job or the `s` command uses stays on `main` and clean. All branch work happens in worktrees: `start.sh` does it for sessions; you do it by hand for the `plan` branch and for any second repo (`git -C <repo> worktree add ../<repo>-<name> -b <branch> origin/main`).
 
