@@ -3,7 +3,7 @@
 - Branch: s/release-prep
 - Allowed scope: README.md, GETTING-STARTED.md (new), install.sh and test.sh at the root (new), project-docs/** (new), skills/ only for links; a local branch `history-clean` (never pushed by the session)
 - IDs: release-prep
-- Status: waiting
+- Status: in progress
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
@@ -14,6 +14,7 @@
 - claimed
 - steps 1-4 committed; all test.sh pass; scrub of tree, history and PR pages done
 - PR #5 opened; asked for merge approval
+- reply 001 received: PR #5 merged by the planning chat; both names to be replaced; release-fixes PR first
 
 ## What changed
 - `GETTING-STARTED.md` (Hebrew): requirements, clone, `s` command, sessions-kit into your repo, skill upload, optional add-ons (session-autostart, claude-retry, project-docs), the first day ("מה עושים היום?", `s N`, approval word, `Finished. You can close this window.`). Each step links to the tool README.
