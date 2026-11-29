@@ -3,14 +3,16 @@
 - Branch: s/skills-sessions-method
 - Allowed scope: skills/**, the root README.md row for skills
 - IDs: skills
-- Status: in progress
+- Status: waiting
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
+1. PR #3 ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/3. Merge? Recommendation: yes (skills/test.sh passes; scope is skills/ and the README row only).
 
 ## Log
 - claimed
 - skill, README, install.sh, test.sh pushed; origin/main merged (no changes)
+- PR #3 opened, merge approval requested
 
 ## What changed
 - `skills/parallel-sessions/SKILL.md`: generic claude.ai skill for the planning/coordinator chat. The 15 rules from the prompt, each with its reason. It points to `docs/sessions.md` and the CLAUDE.md Working method instead of repeating them. No names of people, clients, repos or servers. The approval word and the playbook marker appear only as "the author uses ...".
