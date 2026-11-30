@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for the root setup-server.sh and add-project.sh, and the repo's Markdown links.
 # Offline; needs git. Runs in a scratch HOME with a PATH of stubs (gh, systemctl, tmux,
-# python3, curl, jq, claude) plus the basic tools, and a toolkit copy whose installers are
+# python3, curl, jq, claude) plus every other command on PATH, and a toolkit copy whose installers are
 # stubs that only record their calls. session-autostart.sh (--init-repos, --add-repo) and
 # sessions-kit/install-s-command.sh are the real ones: they only write to the scratch HOME.
 #   1. setup-server.sh: first run, second run, a missing requirement, --dry-run
@@ -58,13 +58,37 @@ url="https://github.com/acme/$(basename "$1")/pull/1"
 echo "$url" >"$gd/fake-open-pr"
 echo "Committed abc1234 on sessions-kit-install, pushed, PR: $url"'
 
-# --- a PATH of stubs and basic tools --------------------------------------------------------
+# --- a PATH of stubs and everything else ----------------------------------------------------
+# Every command on this machine's PATH is linked into $BIN (first one wins, as on PATH),
+# except the names the scripts check for or call as requirements: those are stubs below,
+# or left out on purpose. So the scripts under test find every ordinary tool they or their
+# callees (git, the real session-autostart.sh, ...) may run, and only the stubs differ.
 BIN="$TMP/bin"
 mkdir -p "$BIN"
-for t in bash env git sed grep cat mkdir dirname basename readlink mktemp rm tee tail head \
-  cp cmp touch chmod tr cut sort paste wc ls mv date; do
-  p=$(command -v "$t") && ln -s "$p" "$BIN/$t"
+STUBBED=" gh systemctl tmux python3 curl jq claude "
+links=() seen=" "
+IFS=: read -ra path_dirs <<<"$PATH"
+for d in "${path_dirs[@]}"; do
+  [ -d "$d" ] || continue
+  for f in "$d"/*; do
+    n=${f##*/}
+    [ -f "$f" ] && [ -x "$f" ] || continue
+    case "$STUBBED$seen" in *" $n "*) continue ;; esac
+    seen+="$n "
+    links+=("$f")
+  done
 done
+((${#links[@]})) && ln -s "${links[@]}" "$BIN/"
+for t in bash env git sed grep mkdir mktemp tee readlink dirname basename; do
+  [ -e "$BIN/$t" ] || bad "this machine has no $t on PATH; the scripts need it"
+done
+# When a run fails with exit 127 or a "not found" error, name the missing commands.
+missing_cmds() { # $out -> the commands the shell or env could not find, one line
+  sed -nE -e "s/^.*: ([^ :]+): command not found\$/\1/p" \
+    -e "s/^env: .([^']+).: No such file or directory\$/\1/p" \
+    -e "s/^.*: line [0-9]+: ([^ :]+): No such file or directory\$/\1/p" \
+    -e "s/^.*: ([^ :]+): not found\$/\1/p" <<<"$out" | sort -u | paste -sd' '
+}
 cat >"$BIN/systemctl" <<EOF
 #!/usr/bin/env bash
 echo "systemctl \$*" >>"$TMP/systemctl.log"
@@ -113,6 +137,13 @@ run() { # SCRIPT ARGS... (in $WORK) -> sets out, rc, calls (installer and gh cal
   : >"$LOG"
   out=$(cd "$WORK" && PATH="$BIN" "$FAKE/$s" "$@" 2>&1) && rc=0 || rc=$?
   calls=$(sed "s|$FAKE/||g" "$LOG" | grep -v '^gh auth' | paste -sd'|')
+  local miss
+  miss=$(missing_cmds)
+  if [ -n "$miss" ] || [ "$rc" = 127 ] || [[ $out == *"(exit 127)"* ]]; then
+    bad "$s $*: a command was not found (exit $rc): ${miss:-see the output below}"
+    echo "  It is missing on this machine, or test.sh's stub PATH does not provide it. Output:"
+    sed 's/^/    | /' <<<"$out"
+  fi
 }
 
 echo "== setup-server.sh"

@@ -337,15 +337,20 @@ once
 check "... and reported only once" '[ ! -s "$T/calls.log" ] && [ -z "$out" ]'
 
 # State that can't be written: nothing is started (no record = no one-attempt guarantee).
-plan beta "prompt $TODAY 15 && marker $TODAY 15"
-chmod a-w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
-once
-chmod u+w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
-check "unwritable state: start.sh not run, logged" \
-  '[ "$(calls "beta|15 ")" = 0 ] && has "failed beta: cannot write state in"'
-once
-check "... and started once the state is writable again" \
-  '[ "$(calls "beta|15 --date $TODAY --detached")" = 1 ]'
+# chmod a-w does not stop root, so as root this case can't be set up.
+if [ "$(id -u)" = 0 ]; then
+  echo "skipped: running as root (unwritable state: root can write a chmod a-w folder)"
+else
+  plan beta "prompt $TODAY 15 && marker $TODAY 15"
+  chmod a-w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
+  once
+  chmod u+w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
+  check "unwritable state: start.sh not run, logged" \
+    '[ "$(calls "beta|15 ")" = 0 ] && has "failed beta: cannot write state in"'
+  once
+  check "... and started once the state is writable again" \
+    '[ "$(calls "beta|15 --date $TODAY --detached")" = 1 ]'
+fi
 
 # Misconfiguration.
 out=$(SESSION_AUTOSTART_INTERVAL=0 "$TOOL" --once 2>&1)

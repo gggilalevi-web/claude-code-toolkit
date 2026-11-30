@@ -193,7 +193,7 @@ taken; a repo added to the file while the service runs is picked up); per-repo
 value like `$(...)` or an unknown zone → repo refused, nothing run; pruning; the real loop
 (one start over several rounds, a broken fetch logged once and its recovery); a marker
 removed while an earlier start of the same round runs; a hanging start cut off by the
-timeout; an interrupted start (`starting` left behind); unwritable state; a session
+timeout; an interrupted start (`starting` left behind); unwritable state (skipped as root, who can write a read-only folder); a session
 worktree as repo refused; `--check` (writes nothing, reads the installed unit's settings);
 `install.sh --print-unit` (ExecStart is this folder with `%` and `$` escaped, quotes and
 bad intervals refused, the old `SESSION_AUTOSTART_REPOS` refused).
