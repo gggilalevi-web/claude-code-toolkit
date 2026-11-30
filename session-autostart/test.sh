@@ -114,6 +114,30 @@ mkdir -p "$T/other/beta/scripts/session" && cp "$T/start.sh" "$T/other/beta/scri
 out=$("$TOOL" --add-repo "$T/other/beta" 2>&1)
 rc=$?
 check "--add-repo refuses a second repo with the same folder name" '((rc != 0)) && has "has the same name" && [ "$(grep -vc "^#" "$REPOS_FILE")" = 2 ]'
+# --pending (add-project.sh, before the kit's PR is merged): start.sh may be missing, the rest is checked.
+PEND_FILE="$T/repos-pending"
+mkdir -p "$T/pend" && git init -q "$T/pend/gamma-pending"
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --init-repos 2>&1)
+check "--init-repos creates a repos file with no repos" 'has "created $PEND_FILE" && [ "$(grep -vc "^#" "$PEND_FILE")" = 0 ]'
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --init-repos 2>&1)
+check "--init-repos again: leaves the file as it is" 'has "repos file exists: $PEND_FILE"'
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --add-repo "$T/pend/gamma-pending" --pending 2>&1)
+rc=$?
+check "--add-repo --pending: adds a repo without start.sh, with a note" \
+  '((rc == 0)) && has "added $T/pend/gamma-pending" && has "no scripts/session/start.sh yet" && [ "$(grep -v "^#" "$PEND_FILE")" = "$T/pend/gamma-pending" ]'
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --add-repo "$T/pend/gamma-pending" --pending 2>&1)
+check "--add-repo --pending again: already listed" 'has "already listed: $T/pend/gamma-pending" && [ "$(grep -vc "^#" "$PEND_FILE")" = 1 ]'
+git -C "$T/pend/gamma-pending" commit -q --allow-empty -m init
+git -C "$T/pend/gamma-pending" worktree add -q -b wt-pend "$T/pend/wt-pend"
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --add-repo "$T/pend/wt-pend" --pending 2>&1)
+rc=$?
+check "--add-repo --pending still refuses a session worktree" '((rc != 0)) && has "a session worktree"'
+out=$(SESSION_AUTOSTART_REPOS_FILE="$PEND_FILE" "$TOOL" --add-repo "$T/pend" --pending 2>&1)
+rc=$?
+check "--add-repo --pending still refuses a folder that is not a git checkout" '((rc != 0)) && has "not a git checkout"'
+out=$("$TOOL" --add-repo "$T/pend/gamma-pending" --bogus 2>&1)
+rc=$?
+check "--add-repo with an unknown third argument: usage" '((rc == 2)) && has "usage:"'
 out=$(SESSION_AUTOSTART_REPOS="$T/alpha" "$TOOL" --once 2>&1)
 check "SESSION_AUTOSTART_REPOS (old setting) is reported as no longer read" 'has "SESSION_AUTOSTART_REPOS is no longer read"'
 
@@ -313,15 +337,20 @@ once
 check "... and reported only once" '[ ! -s "$T/calls.log" ] && [ -z "$out" ]'
 
 # State that can't be written: nothing is started (no record = no one-attempt guarantee).
-plan beta "prompt $TODAY 15 && marker $TODAY 15"
-chmod a-w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
-once
-chmod u+w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
-check "unwritable state: start.sh not run, logged" \
-  '[ "$(calls "beta|15 ")" = 0 ] && has "failed beta: cannot write state in"'
-once
-check "... and started once the state is writable again" \
-  '[ "$(calls "beta|15 --date $TODAY --detached")" = 1 ]'
+# chmod a-w does not stop root, so as root this case can't be set up.
+if [ "$(id -u)" = 0 ]; then
+  echo "skipped: running as root (unwritable state: root can write a chmod a-w folder)"
+else
+  plan beta "prompt $TODAY 15 && marker $TODAY 15"
+  chmod a-w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
+  once
+  chmod u+w "$XDG_STATE_HOME/session-autostart/beta/$TODAY"
+  check "unwritable state: start.sh not run, logged" \
+    '[ "$(calls "beta|15 ")" = 0 ] && has "failed beta: cannot write state in"'
+  once
+  check "... and started once the state is writable again" \
+    '[ "$(calls "beta|15 --date $TODAY --detached")" = 1 ]'
+fi
 
 # Misconfiguration.
 out=$(SESSION_AUTOSTART_INTERVAL=0 "$TOOL" --once 2>&1)

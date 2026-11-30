@@ -67,6 +67,10 @@ no `start.sh`, is refused. `test.sh` proves this with hostile names (see "Tests"
   has a `package.json`, npm too (start.sh runs `npm install` in new worktrees).
 
 ## Install / update
+Normally installed via the root scripts: `./setup-server.sh` at the toolkit root installs
+the service with an empty repos file, and `./add-project.sh <repo>` adds each repo to it
+(see the [root README](../README.md)). By hand:
+
 Run from a normal login shell (where `s`, `claude` and `tmux` work), with the main checkout
 of each repo to watch:
 
@@ -100,6 +104,12 @@ restart; the journal logs the new list (`repos: ...`).
   checkout, not a session worktree, with `scripts/session/start.sh` and a readable
   `config.sh`) and add it only once. Or add the line by hand; `--check` then shows whether
   it is usable.
+- **Add a repo before the kit is merged**: `./session-autostart.sh --add-repo <repo> --pending`
+  (what `add-project.sh` does while the kit's PR is open) skips only the `start.sh` check.
+  The journal logs the repo as unusable once, and as recovered once the PR is merged and
+  the checkout pulled.
+- **Start with no repos**: `./session-autostart.sh --init-repos` creates the file with
+  comments only (what `setup-server.sh` does); the service is idle until a repo is added.
 - **Remove a repo**: delete its line.
 
 State is kept per repo folder name, so two repos with the same folder name can't both be
@@ -169,7 +179,8 @@ The older `SESSION_AUTOSTART_REPOS` (space-separated repos in the unit) is no lo
 `./test.sh`, no network, no real tmux or claude: fake repos with a local bare origin and a
 `plan` branch, a stub `start.sh` that records its arguments, and a stub `tmux`. It covers:
 the repos file (missing → idle; `--add-repo` adds absolute paths once, refuses a repo
-without start.sh and a second one with the same folder name; comments, blank lines,
+without start.sh and a second one with the same folder name; `--init-repos`; `--add-repo
+--pending` adds a repo without start.sh but still refuses a worktree or a non-repo; comments, blank lines,
 spaces, `~`); today's marker starts once and only once; other dates ignored; no prompt →
 ignored and logged once, starts when the prompt arrives; existing tmux session → skipped
 for good; failing start → recorded, not retried; marker removed before pickup → nothing;
@@ -182,7 +193,7 @@ taken; a repo added to the file while the service runs is picked up); per-repo
 value like `$(...)` or an unknown zone → repo refused, nothing run; pruning; the real loop
 (one start over several rounds, a broken fetch logged once and its recovery); a marker
 removed while an earlier start of the same round runs; a hanging start cut off by the
-timeout; an interrupted start (`starting` left behind); unwritable state; a session
+timeout; an interrupted start (`starting` left behind); unwritable state (skipped as root, who can write a read-only folder); a session
 worktree as repo refused; `--check` (writes nothing, reads the installed unit's settings);
 `install.sh --print-unit` (ExecStart is this folder with `%` and `$` escaped, quotes and
 bad intervals refused, the old `SESSION_AUTOSTART_REPOS` refused).
@@ -193,6 +204,6 @@ before each start); `install.sh` itself (it installs a real service).
 
 | File | What |
 |---|---|
-| `session-autostart.sh` | the watcher loop, `--once`, `--check`, `--add-repo` |
+| `session-autostart.sh` | the watcher loop, `--once`, `--check`, `--add-repo [--pending]`, `--init-repos` |
 | `install.sh` / `uninstall.sh` | the systemd user service and the repos file |
 | `test.sh` | self-test |

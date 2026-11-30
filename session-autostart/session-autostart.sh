@@ -6,6 +6,10 @@
 #   session-autostart.sh --once          one round, then exit (tests, end-to-end proof)
 #   session-autostart.sh --check         print repos, today's markers and their state; start nothing
 #   session-autostart.sh --add-repo DIR  check DIR and add it to the repos file
+#   session-autostart.sh --add-repo DIR --pending
+#                                        the same, before the kit is on DIR's checkout (its
+#                                        install PR is not merged yet): start.sh may be missing
+#   session-autostart.sh --init-repos    create an empty repos file if there is none
 #
 # The contract (see README.md): a file `go/<YYYY-MM-DD>/<N>` on <remote>/plan releases
 # `prompts/<YYYY-MM-DD>/<N>.md`. Every SESSION_AUTOSTART_INTERVAL seconds, for each repo in
@@ -273,23 +277,30 @@ handle() { # repo base daydir date N   (N already validated)
 }
 
 # --- --add-repo -----------------------------------------------------------------------------
-add_repo() { # dir -> adds its absolute path to the repos file unless listed; 1 if unusable
-  local r=$1 abs problem l
-  case $r in *$'\n'*) echo "add-repo: a path with a newline can't be listed" >&2; return 1 ;; esac
-  [ -d "$r" ] || { echo "add-repo: $r: no such directory" >&2; return 1; }
-  abs=$(cd "$r" && pwd -P)
-  problem=$(repo_problem "$abs")
-  [ -n "$problem" ] || repo_settings "$abs" || problem=$R_PROBLEM
-  [ -z "$problem" ] || { echo "add-repo: $abs is unusable: $problem" >&2; return 1; }
-  if [ ! -f "$REPOS_FILE" ]; then
-    mkdir -p "$(dirname "$REPOS_FILE")" || return 1
-    cat >"$REPOS_FILE" <<'EOF' || return 1
+init_repos() { # creates the repos file (comments only) if there is none
+  [ ! -f "$REPOS_FILE" ] || return 0
+  mkdir -p "$(dirname "$REPOS_FILE")" || return 1
+  cat >"$REPOS_FILE" <<'EOF' || return 1
 # Repos session-autostart watches: the main checkout of each, one absolute path per line
 # (a leading ~ is expanded). Blank lines and lines starting with # are ignored.
 # Read again every round: no restart needed after an edit.
 # To add one with a check first: session-autostart.sh --add-repo <path> (install.sh <path> does it too).
 EOF
-  fi
+}
+
+add_repo() { # dir [pending] -> adds its absolute path to the repos file unless listed; 1 if unusable
+  # pending=1: the kit's install PR is not merged yet, so start.sh may be missing from the
+  # checkout. Everything else is still checked. The service reports such a repo as unusable
+  # (once) until start.sh is there, then as recovered.
+  local r=$1 pending=${2:-0} abs problem l
+  case $r in *$'\n'*) echo "add-repo: a path with a newline can't be listed" >&2; return 1 ;; esac
+  [ -d "$r" ] || { echo "add-repo: $r: no such directory" >&2; return 1; }
+  abs=$(cd "$r" && pwd -P)
+  problem=$(repo_problem "$abs")
+  ((pending)) && [ "$problem" = "no executable scripts/session/start.sh" ] && problem=""
+  [ -n "$problem" ] || repo_settings "$abs" || problem=$R_PROBLEM
+  [ -z "$problem" ] || { echo "add-repo: $abs is unusable: $problem" >&2; return 1; }
+  init_repos || return 1
   if repo_list; then
     for l in "${REPO_LIST[@]}"; do
       if [ -d "$l" ] && [ "$(cd "$l" && pwd -P)" = "$abs" ]; then
@@ -304,6 +315,8 @@ EOF
   fi
   printf '%s\n' "$abs" >>"$REPOS_FILE" || return 1
   echo "added $abs to $REPOS_FILE"
+  [ -x "$abs/scripts/session/start.sh" ] ||
+    echo "note: $abs has no scripts/session/start.sh yet; sessions start there once the kit is merged and pulled"
 }
 
 # --- --check ------------------------------------------------------------------------------
@@ -377,10 +390,20 @@ check() {
 }
 
 # --- main -----------------------------------------------------------------------------------
-usage="usage: session-autostart.sh [--once | --check | --add-repo DIR]"
+usage="usage: session-autostart.sh [--once | --check | --add-repo DIR [--pending] | --init-repos]"
 case ${1:-} in
 --check) [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }; check; exit 0 ;;
---add-repo) [ $# -eq 2 ] || { echo "$usage" >&2; exit 2; }; add_repo "$2"; exit ;;
+--add-repo)
+  if [ $# -eq 2 ]; then add_repo "$2"
+  elif [ $# -eq 3 ] && [ "$3" = --pending ]; then add_repo "$2" 1
+  else echo "$usage" >&2; exit 2; fi
+  exit ;;
+--init-repos)
+  [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }
+  if [ -f "$REPOS_FILE" ]; then echo "repos file exists: $REPOS_FILE"; exit 0; fi
+  init_repos || { echo "init-repos: cannot create $REPOS_FILE" >&2; exit 1; }
+  echo "created $REPOS_FILE (no repos yet)"
+  exit 0 ;;
 --once) [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }; once=1 ;;
 "") once=0 ;;
 *) echo "$usage" >&2; exit 2 ;;
