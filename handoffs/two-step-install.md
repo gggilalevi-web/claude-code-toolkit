@@ -3,7 +3,7 @@
 - Branch: s/two-step-install
 - Allowed scope: setup-server.sh, add-project.sh (new), root install.sh, root test.sh, README.md, GETTING-STARTED.md; small non-interactive tool entry points the two scripts need, with tests; tool READMEs only for "normally installed via the root scripts"
 - IDs: two-step-install
-- Status: waiting
+- Status: in progress
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
@@ -13,6 +13,7 @@
 - claimed
 - scripts, tests, docs done; all checks pass
 - PR #7 opened, waiting for merge approval
+- reply 001 received
 
 ## What changed
 - `setup-server.sh` (new, once per server): checks the requirements first (systemd user services, git, gh logged in, tmux, python3, curl, jq, claude) and stops with the list of what is missing. Then runs `session-autostart.sh --init-repos`, `session-autostart/install.sh`, `claude-retry/install.sh`, `sessions-kit/install-s-command.sh`. A second run re-runs each installer (update). Never edits rc files: checks whether `~/.bashrc`/`~/.zshrc` source `s.sh` and prints the line if not. `--dry-run` prints every step.
