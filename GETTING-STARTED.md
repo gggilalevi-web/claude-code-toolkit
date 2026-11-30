@@ -15,7 +15,7 @@
 ## 1. השרת: `setup-server.sh`
 
 ```bash
-cd ~
+mkdir -p ~/projects && cd ~/projects
 git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
 cd claude-code-toolkit
 ./setup-server.sh --dry-run   # רק מדפיס את הצעדים
@@ -28,8 +28,8 @@ cd claude-code-toolkit
 
 ```bash
 cd ~/projects                                                 # לכאן ישוכפל ה-repo
-~/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
-~/claude-code-toolkit/add-project.sh my-org/my-repo
+~/projects/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
+~/projects/claude-code-toolkit/add-project.sh my-org/my-repo
 ```
 
 במקום `owner/repo` אפשר לתת כתובת GitHub, או נתיב ל-checkout שכבר קיים בשרת. הסקריפט מתקין את [sessions-kit](sessions-kit/README.md) לתוך ה-repo ופותח שם PR (ה-checkout עצמו לא מחליף ענף), ומוסיף את ה-repo לרשימה של session-autostart. ממזגים את ה-PR שהוא מדפיס ומריצים `git pull` ב-checkout. מאותו רגע session-autostart מפעיל שם סשנים.
@@ -47,7 +47,7 @@ skills/install.sh ~/Downloads   # בונה parallel-sessions.zip
 ‏[project-docs](project-docs/README.md): תבניות למסמכי הפרויקט שגרים ב-repo (PRD, ‏ERD, החלטות stack, אבני דרך, מסמך בקרה). מעתיק ל-`docs/` בלי לדרוס קבצים קיימים:
 
 ```bash
-~/claude-code-toolkit/project-docs/install.sh ~/projects/my-repo
+~/projects/claude-code-toolkit/project-docs/install.sh ~/projects/my-repo
 ```
 
 ## 5. היום הראשון

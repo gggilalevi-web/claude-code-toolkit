@@ -8,12 +8,31 @@
 
 ההתקנה היא שני סקריפטים בשורש ה-repo. שניהם בודקים קודם מה חסר ונעצרים עם הודעה ברורה. שניהם בטוחים להרצה חוזרת, לא עורכים קובצי rc, ומקבלים `--dry-run` שמדפיס כל צעד בלי להריץ אותו. בסוף כל הרצה מודפס סיכום בשלוש קבוצות: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
 
+## פתיחת פרויקט חדש: צ'קליסט
+
+ה-toolkit משוכפל ל-`~/projects/claude-code-toolkit`, ליד הפרויקטים. במיקום אחר מחליפים את הנתיב בפקודות. אף פקודה כאן לא מתחילה ב-`cd` לסקריפט: ‏`cd` נכנס לתיקייה, והסקריפט רץ עם הנתיב שלו (או `./` מתוך התיקייה שלו).
+
+**פעם אחת לכל שרת**
+
+- [ ] ‏`mkdir -p ~/projects && cd ~/projects && git clone https://github.com/gggilalevi-web/claude-code-toolkit.git`
+- [ ] ‏`cd ~/projects/claude-code-toolkit && ./setup-server.sh`. אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש.
+- [ ] מעלים את ה-skill לצ'אט המתכנן: [skills](skills/README.md).
+- [ ] אחרי כל `git pull` של ה-toolkit מריצים שוב `./setup-server.sh`.
+
+**לכל פרויקט חדש**
+
+- [ ] פותחים repo ב-GitHub (ריק או עם README). לא משכפלים אותו ידנית: הסקריפט משכפל.
+- [ ] בשרת: `cd ~/projects && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>`. נוצרים `~/projects/<repo>`, ‏PR של sessions-kit, והרשמה ל-session-autostart.
+- [ ] ממזגים את ה-PR (או כותבים "מאשרת" לצ'אט המתכנן).
+- [ ] פעם אחת: `cd ~/projects/<repo> && git pull`, כדי ש-`start.sh` יהיה ב-checkout שממנו session-autostart מפעיל סשנים.
+- [ ] פותחים צ'אט ב-claude.ai ושואלים "מה עושים היום?". מכאן הצ'אט כותב פרומפטים ומשחרר סשנים; בשרת לא צריך לעשות כלום, וכל סשן נבנה מ-`origin/main` העדכני.
+
 ## ‏`setup-server.sh`: פעם אחת לכל שרת
 
 מתקין את מה שכל הפרויקטים בשרת חולקים: את session-autostart ואת claude-retry כשירותי systemd של המשתמש, ואת פקודת `s`. לפני כן הוא בודק שיש systemd user services, ‏git, ‏gh מחובר, ‏tmux, ‏python3, ‏curl, ‏jq ו-claude. הרצה שנייה מעדכנת: היא מריצה שוב את המתקין של כל כלי. בקובצי ה-rc הוא לא נוגע. הוא רק בודק אם `~/.bashrc` כבר טוען את `s`, ואם לא, מדפיס את השורה שצריך להוסיף.
 
 ```bash
-cd ~
+mkdir -p ~/projects && cd ~/projects
 git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
 cd claude-code-toolkit
 ./setup-server.sh --dry-run   # רק מדפיס את הצעדים
@@ -26,8 +45,8 @@ cd claude-code-toolkit
 
 ```bash
 cd ~/projects
-~/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
-~/claude-code-toolkit/add-project.sh my-org/my-repo
+~/projects/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
+~/projects/claude-code-toolkit/add-project.sh my-org/my-repo
 ```
 
 הצעד הבא שהוא מדפיס: למזג את ה-PR, להריץ `git pull` ב-checkout, ולפתוח צ'אט מתכנן ב-claude.ai ולשאול מה עושים היום. את ה-skill לצ'אט המתכנן מעלים פעם אחת, בנפרד: [skills](skills/README.md).
