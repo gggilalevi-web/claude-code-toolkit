@@ -64,6 +64,9 @@ app), Windows, macOS.
 
 ## Install
 
+Normally installed via the root scripts: `./setup-server.sh` at the toolkit root runs this
+installer (see the [root README](../README.md)). By hand:
+
     git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
     cd claude-code-toolkit/claude-retry
     ./install.sh

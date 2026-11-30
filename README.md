@@ -6,27 +6,43 @@
 
 **פעם ראשונה? מתחילים ב-[GETTING-STARTED.md](GETTING-STARTED.md).**
 
-## הכלים
+ההתקנה היא שני סקריפטים בשורש ה-repo. שניהם בודקים קודם מה חסר ונעצרים עם הודעה ברורה. שניהם בטוחים להרצה חוזרת, לא עורכים קובצי rc, ומקבלים `--dry-run` שמדפיס כל צעד בלי להריץ אותו. בסוף כל הרצה מודפס סיכום בשלוש קבוצות: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
+
+## ‏`setup-server.sh`: פעם אחת לכל שרת
+
+מתקין את מה שכל הפרויקטים בשרת חולקים: את session-autostart ואת claude-retry כשירותי systemd של המשתמש, ואת פקודת `s`. לפני כן הוא בודק שיש systemd user services, ‏git, ‏gh מחובר, ‏tmux, ‏python3, ‏curl, ‏jq ו-claude. הרצה שנייה מעדכנת: היא מריצה שוב את המתקין של כל כלי. בקובצי ה-rc הוא לא נוגע. הוא רק בודק אם `~/.bashrc` כבר טוען את `s`, ואם לא, מדפיס את השורה שצריך להוסיף.
+
+```bash
+cd ~
+git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
+cd claude-code-toolkit
+./setup-server.sh --dry-run   # רק מדפיס את הצעדים
+./setup-server.sh
+```
+
+## ‏`add-project.sh`: פעם אחת לכל פרויקט
+
+מקבל נתיב ל-repo שכבר נמצא בשרת, כתובת GitHub (‏https או `git@`) או `owner/repo`. כתובת או `owner/repo` הוא משכפל לתיקייה הנוכחית, בשם ה-repo. אם התיקייה כבר קיימת והיא clone של אותו repo, הוא משתמש בה. אם יש בה משהו אחר, הוא נעצר. אחר כך הוא מתקין את sessions-kit לתוך ה-repo (ב-PR שנפתח שם, וה-checkout לא מחליף ענף) ומוסיף את ה-repo לרשימה ש-session-autostart עוקב אחריה. אם `setup-server.sh` עוד לא רץ בשרת, הוא אומר להריץ אותו קודם.
+
+```bash
+cd ~/projects
+~/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
+~/claude-code-toolkit/add-project.sh my-org/my-repo
+```
+
+הצעד הבא שהוא מדפיס: למזג את ה-PR, להריץ `git pull` ב-checkout, ולפתוח צ'אט מתכנן ב-claude.ai ולשאול מה עושים היום. את ה-skill לצ'אט המתכנן מעלים פעם אחת, בנפרד: [skills](skills/README.md).
+
+## מה בפנים
 
 | תיקייה | מה הוא עושה | דרישות |
 |---|---|---|
-| [`sessions-kit`](sessions-kit/) | הבסיס. כמה סשנים של Claude Code במקביל על אותו repo, כל אחד ב-worktree ובענף משלו. ענף `plan` משמש ערוץ לפרומפטים ולתשובות, וכל סשן כותב קובץ handoff משלו. Stop hook מחכה לתשובה וממשיך את הסשן לבד, וכשהוא מפסיק להאזין הוא אומר את זה במפורש. יש פקודת `s N`, חסימות לדחיפה ל-main ולדחיפה בכוח, ו-`stats.sh` שמודד כמה זמן סשנים באמת לוקחים. מתקינים עם `install.sh` שפותח PR ב-repo היעד | Linux, git, gh מחובר, Claude Code, ‏jq. מומלץ tmux |
+| [`sessions-kit`](sessions-kit/) | הבסיס. כמה סשנים של Claude Code במקביל על אותו repo, כל אחד ב-worktree ובענף משלו. ענף `plan` משמש ערוץ לפרומפטים ולתשובות, וכל סשן כותב קובץ handoff משלו. Stop hook מחכה לתשובה וממשיך את הסשן לבד, וכשהוא מפסיק להאזין הוא אומר את זה במפורש. יש פקודת `s N`, חסימות לדחיפה ל-main ולדחיפה בכוח, ו-`stats.sh` שמודד כמה זמן סשנים באמת לוקחים. ‏`add-project.sh` מתקין אותו ב-PR שנפתח ב-repo היעד | Linux, git, gh מחובר, Claude Code, ‏jq. מומלץ tmux |
 | [`session-autostart`](session-autostart/) | תוספת אופציונלית ל-sessions-kit: מפעיל לבד סשן שהצ'אט המתכנן שחרר (קובץ `go/<date>/<N>` בענף `plan`), כך שאף אחד לא צריך להקליד `s N` בשרת. עוקב אחרי כמה repos לפי קובץ רשימה, מנסה כל שחרור פעם אחת בלבד, ומריץ רק את `start.sh` של ה-repo עם מספר שעבר בדיקה | Linux עם systemd user services, ‏tmux, ‏git, ‏Claude Code, ו-sessions-kit מותקן בכל repo |
 | [`claude-retry`](claude-retry/) | כשסשן של Claude Code נתקע על שגיאת API חולפת (`Connection lost`, `Overloaded`, 5xx), מקליד בשבילך `try again`. בודק קודם שה-API באמת זמין, ומנסה שוב אחרי 1, 3 ו-10 דקות לפני שהוא משאיר לך את הטיפול. | Linux עם systemd user services, tmux, python3, curl. Claude Code שרץ בתוך tmux |
 | [`skills`](skills/) | skill ל-claude.ai בשם `parallel-sessions`, שמלמד את הצ'אט המתכנן לנהל את הסשנים דרך sessions-kit. הפרומפטים נכתבים לענף `plan` ולא מודבקים בצ'אט. התוכנית היומית בנויה כתור, וההערכות מבוססות על הנתונים של `stats.sh`. הצ'אט עונה בעצמו על שאלות טכניות ומעביר לבעלים רק החלטות עסקיות. הוא ממזג רק אחרי אישור מפורש ועוקב ברקע אחרי סשנים שנתקעו. ‏`install.sh` אורז ZIP להעלאה | חשבון claude.ai עם skills והרצת קוד. ‏sessions-kit מותקן ב-repo. ‏python3 לאריזה |
 | [`project-docs`](project-docs/) | תבניות למסמכים שהשיטה שומרת ב-repo ולא בצ'אט: ‏`prd.md` עם מילון מונחים (מונח בעברית, שם קוד אחד באנגלית), ‏`erd.md` עם תרשים Mermaid, ‏`stack.md` עם החלטות מתוארכות, ‏`milestones.md` עם בדיקות קבלה, ו-`control.md`, מסמך הבקרה החי (סטטוס, החלטות פתוחות, מה חסום). ‏`install.sh` מעתיק אותן ל-`docs/` בלי לדרוס קבצים קיימים | bash |
 
-## התקנה
-
-כל כלי מותקן לבד, מתוך התיקייה שלו, וההוראות ב-README שלו. ‏`install.sh` בשורש מריץ את המתקינים של הכלים שבחרתם לפי הסדר, ונעצר בכישלון הראשון:
-
-```bash
-git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
-cd claude-code-toolkit
-./install.sh --repo ~/projects/my-repo --all --dry-run   # רק מדפיס את הפקודות
-```
-
-הדגלים: `--repo` (מתקין את sessions-kit לתוך ה-repo), ‏`--s-command`, ‏`--skill`, ‏`--retry`, ‏`--autostart`, ‏`--all`. הוא לא עורך קובצי rc, ובטוח להריץ אותו שוב. ‏`./test.sh` בשורש בודק אותו ואת הקישורים בקובצי ה-Markdown, ולכל כלי יש `test.sh` משלו.
+המתקינים של כל כלי נשארים בתיקייה שלו, לשימוש פנימי ולאפשרויות מתקדמות. הפרטים ב-README של הכלי. ‏`./test.sh` בשורש בודק את שני הסקריפטים ואת הקישורים בקובצי ה-Markdown, ולכל כלי יש `test.sh` משלו.
 
 ## רישיון
 
