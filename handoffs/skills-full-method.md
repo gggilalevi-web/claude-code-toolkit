@@ -3,7 +3,7 @@
 - Branch: s/skills-full-method
 - Allowed scope: skills/**; README.md and GETTING-STARTED.md where they describe the skills; project-docs/README.md, project-docs/test.sh, project-docs/templates/**
 - IDs: skills-full-method
-- Status: waiting
+- Status: in progress
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
@@ -33,6 +33,7 @@
 
 ## Log
 - claimed; plan written
+- reply 001 received
 
 ## What changed
 
