@@ -147,6 +147,10 @@ if ((!update)); then
       there+=("clone of $want at $repo")
     else
       clone=1
+      # Read-only: a mistyped or inaccessible repo stops here, before the shared parts.
+      gh repo view "$arg" --json name >/dev/null 2>&1 ||
+        die "GitHub has no repo $want that gh can read (a typo, or no access for the gh login)." \
+          "Nothing was changed. Check the name with: gh repo view $arg"
     fi
   else
     if [ ! -e "$arg" ]; then
@@ -234,7 +238,8 @@ if ((!update)); then
   echo "==> sessions-kit: $HERE/sessions-kit/install.sh $repo"
   if ((dry)); then
     now+=("sessions-kit (dry run: would prepare its PR, unless the repo already has it)")
-    next+=("merge the sessions-kit PR (a real run prints its link), then once: git -C $repo pull")
+    [ -x "$repo/scripts/session/start.sh" ] ||
+      next+=("merge the sessions-kit PR (a real run prints its link), then once: git -C $repo pull")
   else
     set +e
     "$HERE/sessions-kit/install.sh" "$repo" 2>&1 | tee "$TMP/kit.log"
@@ -285,8 +290,11 @@ if ((!update)); then
 fi
 
 ((${#s_next[@]} == 0)) || next+=("${s_next[@]}")
-if ((!update)); then
-  ((!shared_new)) || next+=("upload the planning chat's skill once: $HERE/skills/install.sh ~/Downloads, then in claude.ai: Customize > Skills > + > Create skill > Upload a skill (details: skills/README.md)")
+skill_step="upload the planning chat's skill once, from the computer you open claude.ai on: build the ZIP with skills/install.sh, then Customize > Skills > + > Create skill > Upload a skill (details: skills/README.md)"
+if ((update)); then
+  ((!shared_new)) || next+=("$skill_step" "add a project: $HERE/add-project.sh <owner>/<repo>")
+else
+  ((!shared_new)) || next+=("$skill_step")
   next+=("in the planning chat (claude.ai, a project with this repo and the parallel-sessions skill), say it is done, or ask what to do today")
 fi
 
@@ -302,6 +310,6 @@ if ((update)); then
 else
   echo "Summary for $repo${dry_note:+ ($dry_note)}:"
 fi
-group "Installed now" "${now[@]}"
-group "Already there" "${there[@]}"
-group "Next step" "${next[@]}"
+group "Installed now" ${now[@]+"${now[@]}"}
+group "Already there" ${there[@]+"${there[@]}"}
+group "Next step" ${next[@]+"${next[@]}"}

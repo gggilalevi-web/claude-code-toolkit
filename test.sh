@@ -108,7 +108,9 @@ cat >"$BIN/gh" <<EOF
 echo "gh \$*" >>"$LOG"
 case \$1 in
 auth) [ -z "\${FAKE_GH_LOGGED_OUT:-}" ] ;;
-repo) # repo clone SPEC DIR: an empty repo whose origin is SPEC (owner/repo -> https URL)
+repo) # repo view SPEC: exists unless its name has "missing"; repo clone SPEC DIR: an empty
+  # repo whose origin is SPEC (owner/repo -> https URL)
+  if [ "\$2" = view ]; then [[ \$3 != *missing* ]]; exit; fi
   [ "\$2" = clone ] || exit 1
   url=\$3
   [[ \$url == */*/* || \$url == *:* ]] || url="https://github.com/\$url.git"
@@ -141,7 +143,7 @@ run() { # SCRIPT ARGS... (in $WORK) -> sets out, rc, calls (installer and gh cal
   shift
   : >"$LOG"
   out=$(cd "$WORK" && PATH="$BIN" "$FAKE/$s" "$@" 2>&1) && rc=0 || rc=$?
-  calls=$(sed "s|$FAKE/||g" "$LOG" | grep -v '^gh auth' | paste -sd'|')
+  calls=$(sed "s|$FAKE/||g" "$LOG" | grep -vE '^gh (auth|repo view)' | paste -sd'|')
   local miss
   miss=$(missing_cmds)
   if [ -n "$miss" ] || [ "$rc" = 127 ] || [[ $out == *"(exit 127)"* ]]; then
@@ -212,6 +214,12 @@ has "one shared part missing: the others already there" $'Already there:\n  - se
 hasnt "one shared part missing: no repos file step" "==> session-autostart repos file"
 check "owner/repo: the list has all three" "$WORK/widget|$WORK/gizmo|$WORK/gadget" "$(listed)"
 
+rm "$STUBS/units/claude-retry.service"
+run add-project.sh --update-server
+check "--update-server, a part missing: exit 0" 0 "$rc"
+has "--update-server, a part missing: installed now" $'Installed now:\n  - claude-retry\nAlready there:'
+has "--update-server, a part missing: next step, add a project" "add a project: $FAKE/add-project.sh <owner>/<repo>"
+has "--update-server, a part missing: next step, the skill" "upload the planning chat's skill once"
 run add-project.sh --update-server --dry-run
 check "--update-server --dry-run: exit 0" 0 "$rc"
 check "--update-server --dry-run: runs nothing" "" "$calls"
@@ -233,6 +241,13 @@ run add-project.sh --update-server
 has "s already sourced: listed as already there" "s in $H/.bashrc (it already sources s.sh)"
 hasnt "s already sourced: no line to add" "add this line"
 check "s already sourced: .bashrc unchanged" "$rc_sum" "$(sha1sum "$H/.bashrc")"
+rm "$STUBS/units/claude-retry.service"
+run add-project.sh acme/missing-repo
+check "a repo GitHub does not have: exit 1" 1 "$rc"
+check "a repo GitHub does not have: nothing installed or cloned" "" "$calls"
+has "a repo GitHub does not have: says so" "GitHub has no repo github.com/acme/missing-repo"
+[ ! -e "$WORK/missing-repo" ] && ok "a repo GitHub does not have: no folder" || bad "a repo GitHub does not have: folder created"
+run add-project.sh --update-server
 run add-project.sh --update-server acme/widget
 check "--update-server with a project: exit 2" 2 "$rc"
 check "--update-server with a project: nothing run" "" "$calls"
@@ -300,6 +315,17 @@ has "--dry-run: prints the clone" "==> clone: gh repo clone acme/newone newone"
 has "--dry-run: prints the kit" "==> sessions-kit: $FAKE/sessions-kit/install.sh $WORK/newone"
 has "--dry-run: prints the list step" "==> session-autostart list: $FAKE/session-autostart/session-autostart.sh --add-repo $WORK/newone --pending"
 has "--dry-run: says so in the summary" "(dry run, nothing was changed)"
+has "--dry-run, shared parts there: the one line" "Shared parts: already on this server (session-autostart, claude-retry, s command)"
+check "--dry-run, shared parts there: only the project steps" 3 "$(grep -c '^==> ' <<<"$out")"
+run add-project.sh "$WORK/widget" --dry-run
+check "--dry-run, a checkout with the kit: exit 0" 0 "$rc"
+check "--dry-run, a checkout with the kit: runs nothing" "" "$calls"
+hasnt "--dry-run, a checkout with the kit: no merge step" "merge the sessions-kit PR"
+
+run add-project.sh --help
+check "--help: exit 0" 0 "$rc"
+check "--help: starts with the header" "add-project.sh - the one install script: run it once per project." "$(head -n 1 <<<"$out")"
+check "--help: ends with the last comment line" "Run it from a normal login shell: the services get this shell's PATH." "$(tail -n 1 <<<"$out")"
 
 for args in "" "a b" "--bogus x"; do
   # shellcheck disable=SC2086
@@ -350,6 +376,10 @@ start_line acme/second
 check "one line, toolkit there: exit 0" 0 "$rc"
 check "one line, toolkit there: not cloned again" 1 "$(grep -c . "$TMP/toolkit-clones")"
 [ -d "$H/projects/second/.git" ] && ok "one line, toolkit there: the project cloned into ~/projects" || bad "one line: no ~/projects/second: $out"
+start_line "acme/third --dry-run"
+check "one line with --dry-run: exit 0" 0 "$rc"
+[ ! -e "$H/projects/third" ] && ok "one line with --dry-run: nothing cloned" || bad "one line with --dry-run cloned"
+has "one line with --dry-run: says so" "(dry run, nothing was changed)"
 
 echo "== the real script names installers that exist"
 s=add-project.sh

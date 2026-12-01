@@ -9,7 +9,7 @@
 - ‏[`gh`](https://cli.github.com/) מחובר: `gh auth status`
 - ‏Claude Code מחובר, עם Remote Control, כדי לעקוב אחרי הסשנים מ-claude.ai/code או מהאפליקציה
 
-`add-project.sh` בודק את כל אלה לפני שהוא מתקין או משכפל משהו, ומדפיס רשימה של מה שחסר.
+השורה האחת (סעיף 2) צריכה רק `git` כדי להתחיל. את כל השאר `add-project.sh` בודק לפני שהוא מתקין או משכפל משהו, ומדפיס רשימה של מה שחסר.
 
 ## 1. ה-skill לצ'אט המתכנן, פעם אחת
 
@@ -30,7 +30,7 @@ git clone https://github.com/gggilalevi-web/claude-code-toolkit.git && claude-co
    mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
    ```
 
-   הסקריפט בודק את הדרישות ומדפיס מה חסר, מתקין בפעם הראשונה את החלקים המשותפים ([session-autostart](session-autostart/README.md), ‏[claude-retry](claude-retry/README.md) ופקודת `s`), משכפל את ה-repo, פותח בו PR עם [sessions-kit](sessions-kit/README.md), ורושם את ה-repo להפעלה אוטומטית של סשנים. בקובצי ה-rc הוא לא נוגע: אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש. ‏`--dry-run` בסוף השורה רק מדפיס את הצעדים.
+   הסקריפט בודק את הדרישות ומדפיס מה חסר, מתקין בפעם הראשונה את החלקים המשותפים ([session-autostart](session-autostart/README.md), ‏[claude-retry](claude-retry/README.md) ופקודת `s`), משכפל את ה-repo, פותח בו PR עם [sessions-kit](sessions-kit/README.md), ורושם את ה-repo להפעלה אוטומטית של סשנים. בקובצי ה-rc הוא לא נוגע: אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש. ‏`--dry-run` בסוף השורה: ‏`add-project.sh` רק מדפיס את הצעדים (התיקייה וה-toolkit כבר נוצרים).
 3. נותנים לצ'אט המתכנן גישה לקריאה ולדחיפה ל-repo: פרויקט ב-claude.ai שה-repo מחובר אליו וה-skill פעיל בו.
 4. חוזרים לצ'אט ואומרים שזה בוצע, או מדביקים את מה שהסקריפט הדפיס אם הוא נעצר. הצ'אט בודק את ה-PR של sessions-kit, ממזג אותו אחרי מילת האישור, ומבקש להריץ `git pull` פעם אחת ב-checkout שבשרת (`git -C ~/projects/<repo> pull`). מאותו רגע session-autostart מפעיל שם סשנים.
 

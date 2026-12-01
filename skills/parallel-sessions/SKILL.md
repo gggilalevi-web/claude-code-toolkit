@@ -41,7 +41,7 @@ When the owner starts a new project, or names a repo you have not verified, assu
      mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
      ```
 
-     What it does, in one line: checks the requirements and lists what is missing, installs the shared parts the first time, clones the repo, opens a PR with sessions-kit, registers the repo for automatic session start. If it prints a line for `~/.bashrc`, add it and open a new terminal.
+     The line itself needs only `git`. What it does, in one line: checks the requirements and lists what is missing, installs the shared parts the first time, clones the repo, opens a PR with sessions-kit, registers the repo for automatic session start. If it prints a line for `~/.bashrc`, add it and open a new terminal.
   3. Give this chat read and push access to the repo.
   4. Come back and say it is done, or paste what the script printed if it stopped.
 - **When the owner comes back, verify it yourself.** The sessions-kit PR exists: read it, ask for the approval word (rule 10), merge it. The channel is on `main` and the `plan` branch exists. Then one line to the owner: run `git pull` once in the checkout on the server (`git -C ~/projects/<repo> pull`), because the automatic start runs from that checkout. If the script stopped, read its message and give the single next step: the message names what is missing.
