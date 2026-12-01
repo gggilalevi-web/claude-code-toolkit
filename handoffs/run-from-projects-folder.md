@@ -3,14 +3,16 @@
 - Branch: s/run-from-projects-folder
 - Allowed scope: skills/parallel-sessions/SKILL.md; skills/test.sh only if a check there needs a line
 - IDs: run-from-projects-folder
-- Status: in progress
+- Status: waiting
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
 (only while Status: waiting. Numbered; each question with your recommendation. Plans go here too.)
+1. PR #11 ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/11. Merge? Recommendation: yes.
 
 ## Log
 - claimed; change made; skills/test.sh and root test.sh pass; merged origin/main (no changes)
+- PR #11 opened; asked for merge approval
 
 ## What changed
 - skills/parallel-sessions/SKILL.md, rule 3: new bullet before stage A. `add-project.sh` clones into the folder it is run from, so it runs from the owner's projects folder (`~/projects` unless they keep them elsewhere; the chat asks once). Never a bare `add-project.sh <owner>/<repo>`: always a full line starting with `cd` into that folder.
