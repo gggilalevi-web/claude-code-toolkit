@@ -2,8 +2,9 @@
 # Self-test for project-docs, offline. Exit 1 on any failure.
 #   1. install.sh adds every template to an empty repo, keeps existing files untouched,
 #      adds nothing on a second run, changes nothing with --dry-run, refuses bad arguments
-#   2. the templates: each has a title, prd.md has the glossary table, erd.md has a Mermaid
-#      erDiagram, and none holds personal paths, emails or session URLs
+#   2. the templates: each has a title, prd.md has the Hebrew glossary section and table, erd.md
+#      has a Mermaid erDiagram and the data-model skill's sections, stack.md the stack-decision
+#      skill's sections, and none holds personal paths, emails or session URLs
 set -u
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 TMP="$(mktemp -d)"
@@ -55,7 +56,14 @@ echo "== templates"
 for f in "$HERE"/templates/*.md; do
   head -n 1 "$f" | grep -q '^# ' && ok "$(basename "$f") has a title" || bad "$(basename "$f") has no '# ' title"
 done
-grep -q '^| Hebrew term | Code name |' "$HERE/templates/prd.md" && ok "prd.md has the glossary table" || bad "prd.md: no glossary table"
+grep -q '^## 1. מילון מונחים' "$HERE/templates/prd.md" && grep -q '^| מונח | שם בקוד | משמעות |' "$HERE/templates/prd.md" &&
+  ok "prd.md has the glossary section and table" || bad "prd.md: no glossary section or table"
+for h in '## 1. Overview' '## 2. Diagram' '## 7. Access (RLS and roles)' '## 9. Coverage map'; do
+  grep -qF "$h" "$HERE/templates/erd.md" && ok "erd.md has '$h'" || bad "erd.md: no '$h'"
+done
+for h in '## 3. Stack' '## 7. Versions' '## 9. Changes'; do
+  grep -qF "$h" "$HERE/templates/stack.md" && ok "stack.md has '$h'" || bad "stack.md: no '$h'"
+done
 grep -q '^erDiagram' "$HERE/templates/erd.md" && grep -q '^```mermaid' "$HERE/templates/erd.md" &&
   ok "erd.md has a Mermaid erDiagram" || bad "erd.md: no Mermaid erDiagram"
 if grep -rnE '/home/[a-z]|/Users/[a-z]|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|claude\.ai/code/session' "$HERE" --include='*.md'; then
