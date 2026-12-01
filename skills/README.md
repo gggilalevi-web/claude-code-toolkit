@@ -10,7 +10,7 @@ What it covers, each as a short rule with its reason:
 
 - prompts go to `plan:prompts/<date>/<N>.md`, never into the chat; the chat gives one line and `s N`
 - with session-autostart watching the repo, the chat starts sessions itself with a `go/<date>/<N>` marker and checks that they claimed their branch
-- a new repo gets the session channel first
+- starting a project from zero: the chat checks what exists (repo, toolkit, channel) instead of assuming it, gives a newcomer a four-step checklist with the one-line install, verifies and merges the sessions-kit PR itself, and only then writes the project documents
 - the daily plan is a queue, with estimates from `stats.sh` data only
 - lanes and parallelism (at most 2 feature sessions, foundation before fan-out)
 - one topic per chat, dated chat names, friendly session numbers
@@ -19,7 +19,7 @@ What it covers, each as a short rule with its reason:
 - background watching: stuck sessions, missed replies, STOPPED LISTENING
 - automated checks, real data and secrets, cleanup reminders, playbook capture, worktrees
 
-**It assumes sessions-kit is installed** in the repo the chat plans for: a `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `scripts/session/stats.sh` and the hooks. The chat also needs to read and push to that repo (for example a claude.ai project with the GitHub repo attached and a way to run `git`/`gh`). Without the kit, the skill's first instruction is to install it.
+**Planning needs sessions-kit in the repo**: a `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `scripts/session/stats.sh` and the hooks. The chat also needs to read and push to that repo (for example a claude.ai project with the GitHub repo attached and a way to run `git`/`gh`). It doesn't assume either: without a repo, access or the kit, it starts with the getting-started checklist (rule 3), whose server step is the toolkit's one install script, [`add-project.sh`](../add-project.sh).
 
 The skill is generic: no names of people, clients or repos. Two places say what the author uses (the approval word and a marker for playbook notes). Pick your own and tell the chat once.
 

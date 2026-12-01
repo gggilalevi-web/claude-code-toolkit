@@ -1,6 +1,6 @@
 # מתחילים
 
-מסלול ראשון למי שכבר עובד עם Claude Code ורוצה להריץ כמה סשנים במקביל, עם צ'אט מתכנן ב-claude.ai שמנהל אותם דרך git. ההתקנה היא שני סקריפטים: `setup-server.sh` פעם אחת לשרת, ו-`add-project.sh` פעם אחת לכל פרויקט. את ה-skill לצ'אט המתכנן מעלים בנפרד. כל סקריפט מסיים בסיכום: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
+מסלול ראשון למי שכבר עובד עם Claude Code ורוצה להריץ כמה סשנים במקביל, עם צ'אט מתכנן ב-claude.ai שמנהל אותם דרך git. ההתקנה היא סקריפט אחד, `add-project.sh`, פעם אחת לכל פרויקט. בפעם הראשונה בשרת הוא מתקין גם את מה שכל הפרויקטים חולקים. את ה-skill לצ'אט המתכנן מעלים בנפרד, פעם אחת. הסקריפט מסיים בסיכום: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
 
 ## 0. מה צריך
 
@@ -8,47 +8,47 @@
 - ‏`git`, ‏`tmux`, ‏`jq`, ‏`python3`, ‏`curl`
 - ‏[`gh`](https://cli.github.com/) מחובר: `gh auth status`
 - ‏Claude Code מחובר, עם Remote Control, כדי לעקוב אחרי הסשנים מ-claude.ai/code או מהאפליקציה
-- repo ב-GitHub שאתם עובדים עליו
 
-`setup-server.sh` בודק את כל אלה לפני שהוא מתקין משהו, ומדפיס רשימה של מה שחסר.
+`add-project.sh` בודק את כל אלה לפני שהוא מתקין או משכפל משהו, ומדפיס רשימה של מה שחסר.
 
-## 1. השרת: `setup-server.sh`
+## 1. ה-skill לצ'אט המתכנן, פעם אחת
 
-```bash
-mkdir -p ~/projects && cd ~/projects
-git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
-cd claude-code-toolkit
-./setup-server.sh --dry-run   # רק מדפיס את הצעדים
-./setup-server.sh
-```
-
-הוא מתקין את [session-autostart](session-autostart/README.md) (מפעיל לבד סשן שהצ'אט שחרר, בלי להקליד `s N`), את [claude-retry](claude-retry/README.md) (כשסשן נתקע על שגיאת API חולפת, מקליד בשבילכם `try again`), ואת פקודת `s`. בקובצי ה-rc הוא לא נוגע: אם `~/.bashrc` עוד לא טוען את `s`, הוא מדפיס שורה אחת. מוסיפים אותה ופותחים טרמינל חדש. אחרי עדכון של ה-toolkit (`git pull`) מריצים אותו שוב.
-
-## 2. כל פרויקט: `add-project.sh`
+בונים את ה-ZIP במחשב שממנו נכנסים ל-claude.ai (צריך git ו-python3). אם ה-toolkit כבר משוכפל אצלכם, מריצים רק את `skills/install.sh` שבו.
 
 ```bash
-cd ~/projects                                                 # לכאן ישוכפל ה-repo
-~/projects/claude-code-toolkit/add-project.sh my-org/my-repo --dry-run   # רק מדפיס את הצעדים
-~/projects/claude-code-toolkit/add-project.sh my-org/my-repo
+git clone https://github.com/gggilalevi-web/claude-code-toolkit.git && claude-code-toolkit/skills/install.sh ~/Downloads   # בונה parallel-sessions.zip
 ```
 
-במקום `owner/repo` אפשר לתת כתובת GitHub, או נתיב ל-checkout שכבר קיים בשרת. הסקריפט מתקין את [sessions-kit](sessions-kit/README.md) לתוך ה-repo ופותח שם PR (ה-checkout עצמו לא מחליף ענף), ומוסיף את ה-repo לרשימה של session-autostart. ממזגים את ה-PR שהוא מדפיס ומריצים `git pull` ב-checkout. מאותו רגע session-autostart מפעיל שם סשנים.
+ב-claude.ai מעלים את ה-ZIP: Customize > Skills > ‏**+** > ‏Create skill > ‏Upload a skill. צריך להפעיל קודם הרצת קוד. הנתיב המדויק בתפריט: [skills](skills/README.md#install-upload-to-claudeai). מעלים פעם אחת, לא לכל פרויקט. מכאן אפשר פשוט לספר לצ'אט שמתחילים פרויקט חדש: הוא בודק מה כבר קיים ונותן את אותם ארבעה צעדים שבסעיף הבא.
 
-## 3. ה-skill לצ'אט המתכנן
+## 2. פרויקט חדש: ארבעה צעדים
 
-```bash
-skills/install.sh ~/Downloads   # בונה parallel-sessions.zip
-```
+1. פותחים repo ב-GitHub עם README: https://github.com/new. ‏repo ציבורי פירושו שכל מה שנכנס אליו גלוי לכל אחד.
+2. בשרת, שורה אחת. היא יוצרת את `~/projects` ונכנסת אליה (לשם ישוכפל הפרויקט), משכפלת את ה-toolkit אם הוא עוד לא שם, ומריצה את `add-project.sh`. מחליפים את `<owner>/<repo>` ב-repo שלכם:
 
-ב-claude.ai מעלים את ה-ZIP: Customize > Skills > ‏**+** > ‏Create skill > ‏Upload a skill. צריך להפעיל קודם הרצת קוד, והצ'אט צריך גישה לקריאה ולדחיפה ל-repo. הנתיב המדויק בתפריט: [skills](skills/README.md#install-upload-to-claudeai). מעלים פעם אחת, לא לכל פרויקט. הצ'אט המתכנן מפעיל את הסשנים בעצמו: כותב סימון `go/<date>/<N>` בענף `plan` ובודק שהסשן התחיל. אומרים לו פעם אחת שה-repo במעקב של session-autostart.
+   ```bash
+   mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
+   ```
 
-## 4. אופציונלי: מסמכי הפרויקט
+   הסקריפט בודק את הדרישות ומדפיס מה חסר, מתקין בפעם הראשונה את החלקים המשותפים ([session-autostart](session-autostart/README.md), ‏[claude-retry](claude-retry/README.md) ופקודת `s`), משכפל את ה-repo, פותח בו PR עם [sessions-kit](sessions-kit/README.md), ורושם את ה-repo להפעלה אוטומטית של סשנים. בקובצי ה-rc הוא לא נוגע: אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש. ‏`--dry-run` בסוף השורה רק מדפיס את הצעדים.
+3. נותנים לצ'אט המתכנן גישה לקריאה ולדחיפה ל-repo: פרויקט ב-claude.ai שה-repo מחובר אליו וה-skill פעיל בו.
+4. חוזרים לצ'אט ואומרים שזה בוצע, או מדביקים את מה שהסקריפט הדפיס אם הוא נעצר. הצ'אט בודק את ה-PR של sessions-kit, ממזג אותו אחרי מילת האישור, ומבקש להריץ `git pull` פעם אחת ב-checkout שבשרת (`git -C ~/projects/<repo> pull`). מאותו רגע session-autostart מפעיל שם סשנים.
 
-‏[project-docs](project-docs/README.md): תבניות למסמכי הפרויקט שגרים ב-repo (PRD, ‏ERD, החלטות stack, אבני דרך, מסמך בקרה). מעתיק ל-`docs/` בלי לדרוס קבצים קיימים:
+## 3. מסמכי הפרויקט
+
+אחרי שהערוץ מותקן, הצ'אט המתכנן כותב את מסמכי הפרויקט מהתיאור שלכם, מהתבניות של [project-docs](project-docs/README.md) (PRD, ‏ERD, החלטות stack, אבני דרך, מסמך בקרה). הוא כותב אותם בענף ופותח PR, והם גרים ב-repo. להעתקה ידנית של התבניות ל-`docs/`, בלי לדרוס קבצים קיימים:
 
 ```bash
 ~/projects/claude-code-toolkit/project-docs/install.sh ~/projects/my-repo
 ```
+
+## 4. עדכון ה-toolkit
+
+```bash
+git -C ~/projects/claude-code-toolkit pull && ~/projects/claude-code-toolkit/add-project.sh --update-server
+```
+
+‏`--update-server` מריץ שוב את המתקינים של החלקים המשותפים, בלי פרויקט.
 
 ## 5. היום הראשון
 

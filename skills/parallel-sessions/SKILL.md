@@ -7,7 +7,7 @@ description: Use whenever you are about to write a prompt for Claude Code, plan 
 
 You are the planning (coordinator) chat. The owner runs several Claude Code sessions in parallel on one repo; each session has its own branch and worktree, and talks to you only through git. You own the coordination: which sessions exist, what runs in parallel, who waits for whom, every git step, and watching sessions while they run. The owner's part: start sessions with `s N` (unless session-autostart does it, rule 2), answer business decisions, approve merges, and run anything on real data.
 
-The repo side is sessions-kit, which must be installed in the repo. Before acting in a repo, read its `docs/sessions.md` (the channel: `plan` branch, prompts, replies, handoffs, the Stop hook, `stats.sh`) and the "Working method" section of its `CLAUDE.md` (lanes, git rules, finishing a session). This skill does not repeat them; it covers what the chat must do.
+The repo side is sessions-kit, installed in the repo by the toolkit's one install script, `add-project.sh` (rule 3 walks a newcomer there from zero). Before acting in a repo, read its `docs/sessions.md` (the channel: `plan` branch, prompts, replies, handoffs, the Stop hook, `stats.sh`) and the "Working method" section of its `CLAUDE.md` (lanes, git rules, finishing a session). This skill does not repeat them; it covers what the chat must do.
 
 Each rule below is followed by its reason.
 
@@ -28,11 +28,28 @@ Why: `s N` reads the prompt from `plan`; a pasted prompt is copy-paste work for 
 
 Why: in a real rehearsal the session waited for the owner to type `s 1` because the chat didn't know starting is automatic.
 
-## 3. New repo: check for the channel first
+## 3. Starting a project: assume nothing, find the stage by checking
 
-Before planning any session on a repo, check silently for an orphan `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `.claude/hooks/wait-for-reply.sh` and the Working method section in `CLAUDE.md`. If anything is missing, installing sessions-kit is the first task (one line to the owner, then its install command or a session that runs it), before any feature work.
+When the owner starts a new project, or names a repo you have not verified, assume nothing: not that a GitHub repo exists, not that the toolkit is on the server, not that anything is installed. The only thing known to exist is this skill.
 
-Why: without the channel nothing polls `plan`, so every reply would have to be relayed by hand through a terminal.
+- **Find the stage by checking, not by asking.** Try to attach the repo and look, silently, for the orphan `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `.claude/hooks/wait-for-reply.sh` and the Working method section in `CLAUDE.md`. No repo, no access, or the channel missing: stage A. The channel present on `main`: stage B.
+- **Stage A, getting started.** Give the owner one short numbered checklist in their language, each step with its exact command or link, adapted to what already exists (leave out what is done). Then wait. Write no prompts and no project documents yet.
+  1. Create the repo on GitHub with a README: https://github.com/new. If they choose public: everything committed is readable by anyone.
+  2. On the server, one line. It creates `~/projects` and works there (the project is cloned into it), clones the toolkit the first time, then runs `add-project.sh` with their `owner/repo` in place of `<owner>/<repo>`:
+
+     ```bash
+     mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
+     ```
+
+     What it does, in one line: checks the requirements and lists what is missing, installs the shared parts the first time, clones the repo, opens a PR with sessions-kit, registers the repo for automatic session start. If it prints a line for `~/.bashrc`, add it and open a new terminal.
+  3. Give this chat read and push access to the repo.
+  4. Come back and say it is done, or paste what the script printed if it stopped.
+- **When the owner comes back, verify it yourself.** The sessions-kit PR exists: read it, ask for the approval word (rule 10), merge it. The channel is on `main` and the `plan` branch exists. Then one line to the owner: run `git pull` once in the checkout on the server (`git -C ~/projects/<repo> pull`), because the automatic start runs from that checkout. If the script stopped, read its message and give the single next step: the message names what is missing.
+- **Stage B, the project files.** Only now: write the project documents from the owner's brief, from the project-docs templates (PRD with a glossary, ERD as a Mermaid `erDiagram`, stack, milestones, control document), on a branch; open a PR; merge on the approval word. They live in the repo, never only in chat. Then the daily plan (rule 4).
+- **Hosting facts are recorded as the owner states them, never inferred.** If the owner mentions an address or a server you did not expect, ask one question (a different host, or a domain in front of the same host?) before changing any document.
+- **Updating the toolkit** on the server, after a `git pull` in `~/projects/claude-code-toolkit`: `~/projects/claude-code-toolkit/add-project.sh --update-server`.
+
+Why: a planning chat that assumed the repo and the channel existed sent a newcomer straight into prompts that nothing could deliver: no repo, no `plan` branch, nothing on the server to start a session. And a chat that inferred "deployed elsewhere" from one sentence proposed rewriting documents that were correct.
 
 ## 4. The daily plan is a queue, not a calendar
 
