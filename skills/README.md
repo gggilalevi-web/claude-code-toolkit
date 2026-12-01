@@ -16,7 +16,7 @@ What it covers, each as a short rule with its reason:
 - one topic per chat, dated chat names, friendly session numbers
 - which session questions the chat answers itself and which go to the owner
 - merging only on the owner's explicit approval word, and the closing line `Finished. You can close this window.`
-- background watching: stuck sessions, missed replies, STOPPED LISTENING
+- background watching: stuck sessions, missed replies, STOPPED LISTENING, two check-ins always scheduled ahead, an early first check for plan-first sessions
 - automated checks, real data and secrets, cleanup reminders, playbook capture, worktrees
 
 **Planning needs sessions-kit in the repo**: a `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `scripts/session/stats.sh` and the hooks. The chat also needs to read and push to that repo (for example a claude.ai project with the GitHub repo attached and a way to run `git`/`gh`). It doesn't assume either: without a repo, access or the kit, it starts with the getting-started checklist (rule 3), whose server step is the toolkit's one install script, [`add-project.sh`](../add-project.sh).

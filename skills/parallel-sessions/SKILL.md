@@ -118,8 +118,10 @@ Why: several windows are open at once; that exact line is how the owner knows wh
 - `in progress` with no push for 15 min: probably a permission prompt. Tell the owner to look at that window (check what was last pushed first; a long step can be silent).
 - A reply not acknowledged (status change or `reply <NNN> received` log line) within about 3 min: give the owner a one-line nudge to paste in that window, e.g. `Read your reply: git fetch origin plan && git show origin/plan:replies/<name>/<NNN>.md, then continue.`
 - A session that printed **STOPPED LISTENING** needs `continue` typed in its window, or `s N --resume`.
+- Keep two check-ins scheduled ahead while any session is running or waiting on you. At each check-in, keep the one still scheduled and add one, so there are always two (for example one in 10 minutes and one in 20).
+- A session whose prompt tells it to stop first with a plan gets its first check-in about 3 minutes after it is released, not 8-10.
 
-Why: the owner should never have to report a session's state to you.
+Why: the owner should never have to report a session's state to you. A chat wakes up only through its scheduled check-ins. With just one scheduled, a single lost firing ends the chain without a sound, and a waiting session goes unseen. A session that stops first with a plan reaches `waiting` within a minute or two, so a late first check leaves it idle.
 
 ## 12. Automate every check that can be automated
 
