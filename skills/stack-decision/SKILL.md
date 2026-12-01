@@ -19,8 +19,8 @@ An example default (the author's, for web systems with data): Next.js with TypeS
 2. Is real-time (live updates for many concurrent users) core to the product?
 3. Is heavy AI/data processing, scraping, OCR or CPU-bound work core?
 4. Is there a hosting, platform or data-residency constraint?
-5. Are long-running processes or background jobs beyond what serverless functions and the automation tool handle?
-6. Does the owner, not a client, pay for and operate the hosting?
+5. Are long-running processes or background jobs beyond what the default's job mechanism handles?
+6. Does who pays for and operates the hosting differ from what the default assumes?
 
 If any answer is yes, run the engine (section 3) for the affected part only. Keep the default for everything else.
 

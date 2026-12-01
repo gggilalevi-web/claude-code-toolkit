@@ -1,6 +1,6 @@
 ---
 name: data-model
-description: Use when designing or revising a project's data model from its PRD: a Postgres schema document with a Mermaid ER diagram (default), or a logical ERD when the stack isn't Postgres.
+description: "Use when designing or revising a project's data model from its PRD: a Postgres schema document with a Mermaid ER diagram (default), or a logical ERD when the stack isn't Postgres."
 ---
 
 # Data model

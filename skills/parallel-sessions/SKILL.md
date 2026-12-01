@@ -119,7 +119,7 @@ Why: the owner's attention goes to decisions only they can make, and no session 
 - Review first: read the handoff, check the diff scope against the prompt, report what was built and what was not exercised. Never approve yourself.
 - Merge only after the owner's explicit approval word (the author uses "מאשרת"). Agree on the word once and accept nothing vaguer.
 - Merge via the API (e.g. `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=squash`), then reply to the session: the PR is merged, don't run `gh pr merge`, set `Status: done`, remove your worktree, finish.
-- "Head branch is out of date": update the branch through the API (`gh api -X PUT repos/<owner>/<repo>/pulls/<n>/update-branch`), wait for the checks, then merge.
+- "Head branch is out of date": update the branch through the API (`gh api -X PUT repos/<owner>/<repo>/pulls/<n>/update-branch`), wait for the checks, then merge. That adds a commit to the session's branch on the remote: if the session will push again, tell it in the reply to `git pull` first.
 - Never force-push a session's branch from the chat, not even to fix commit metadata.
 - The session ends with exactly `Finished. You can close this window.`
 
@@ -167,7 +167,7 @@ Why: lessons that live only in one chat are lost by the next day.
 
 A main checkout that a service, cron job or the `s` command uses stays on `main` and clean. All branch work happens in worktrees: `start.sh` does it for sessions; you do it by hand for the `plan` branch and for any second repo (`git -C <repo> worktree add ../<repo>-<name> -b <branch> origin/main`).
 
-Writing to `plan`: keep a worktree of `origin/plan` (`git worktree add ../<repo>-plan plan`), `git fetch origin plan` and bring it up to date before writing, never force-push, and after pushing run `git fetch origin plan` once more to refresh the tracking ref.
+Writing to `plan`: keep one worktree of it (`git fetch origin plan && git worktree add ../<repo>-plan plan`, once). Before writing, bring it up to date (`git -C ../<repo>-plan pull --ff-only`); never force-push; after pushing, run `git fetch origin plan` once more to refresh the tracking ref.
 
 Why: a service running from a switched checkout runs the wrong code without anyone noticing. Several writers share `plan`, so a stale copy collides with their commits; and a stale tracking ref makes a session's Stop hook report unpushed commits that are already on the remote.
 
@@ -181,7 +181,7 @@ Why: a chat reported "not published" for a site the owner was looking at.
 
 `docs/sessions.md` covers `s N --resume`, tmux and STOPPED LISTENING; point the owner there for those. Two cases it doesn't cover:
 
-- **Suspended by Ctrl+Z.** The display may look frozen while the session still works, so first check the branch for pushes (`git log -1 --format=%cr origin/s/<name>`). No push for a while and the window frozen: the process is stopped. `fg` does not work there (the session runs Claude directly inside tmux, with no shell to take it). From any other terminal, continue the stopped process, then press Enter in the window:
+- **Suspended by Ctrl+Z.** The display may look frozen while the session still works, so first check the branch for pushes (`git log -1 --format=%cr origin/s/<name>`). No push for a while and the window frozen: the process is stopped. In a tmux session window `fg` does not work (`start.sh` runs Claude directly inside tmux, with no shell to take it). From any other terminal, continue the stopped Claude processes, then press Enter in the window. This continues every stopped `claude` process of this user on the server, including one suspended on purpose:
 
   ```bash
   ps -eo pid=,stat=,comm= | awk '$2 ~ /^T/ && $3 == "claude" {print $1}' | xargs -r kill -CONT
@@ -194,7 +194,7 @@ Why: both look like lost work to the owner, and both are a two-minute fix.
 
 ## 19. Delivering a milestone: acceptance run, then a tag
 
-- After the last feature merge of a milestone, before it is delivered, run an acceptance session: Read-only lane, it drives the milestone's acceptance checklist (a headless browser on fake data where there are screens), writes a report file, and fixes nothing. Each failure becomes a follow-up session; run it again after they merge.
+- After the last feature merge of a milestone, before it is delivered, run an acceptance session: Read-only lane, it drives the milestone's acceptance checklist (section 5 of its milestone PRD, which refines the checks in `docs/milestones.md`) with a headless browser on fake data where there are screens, writes its report into its handoff file (the one file a read-only session changes), and fixes nothing. Each failure becomes a follow-up session; run it again after they merge.
 - The same run goes through a short security checklist: access control on every table or resource; no secrets in the repo or its history; authentication on every route that is not deliberately public; verification on webhooks; no personal data in logs; a dependency audit.
 - On delivery, an annotated tag on `main` (`v1.0`, or one per milestone: `m1`); later fixes get point tags (`v1.0.1`). Tags are pushed by the owner or through the API, never by a session.
 - Undo on `main` with `git revert` only. Once per repo, recommend protecting `main` on the remote: no force-push, no deletion.

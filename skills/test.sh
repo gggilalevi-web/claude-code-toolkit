@@ -36,7 +36,10 @@ for line in m.group(1).splitlines():
     k, sep, v = line.partition(":")
     if not sep or not re.fullmatch(r"[a-z_-]+", k):
         sys.exit(f"bad line: {line!r}")
-    fields[k] = v.strip().strip('"').strip("'")
+    v = v.strip()
+    if ": " in v and not (len(v) > 1 and v[0] == v[-1] and v[0] in "\"'"):
+        sys.exit(f"{k}: a value with ': ' must be quoted (invalid YAML otherwise)")
+    fields[k] = v.strip('"').strip("'")
 unknown = set(fields) - {"name", "description", "license", "dependencies"}
 if unknown:
     sys.exit(f"unknown keys: {sorted(unknown)}")
@@ -72,9 +75,10 @@ PY
 echo "== scrub"
 # Private markers, as patterns only: home paths, emails other than noreply, claude.ai
 # session/chat/project URLs, IPv4 addresses (loopback and 0.0.0.0 allowed), token prefixes.
-scrub='/home/[a-z]|/Users/[A-Za-z]|claude\.ai/(code/session|chat/|project/)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)|ghp_[A-Za-z0-9]{10,}|github_pat_|sk-ant-|xox[abp]-'
-if grep -rnIE "$scrub" --exclude=test.sh --exclude='*.zip' . |
-     grep -vE 'noreply@|127\.0\.0\.1|0\.0\.0\.0'; then
+# The allowed forms are blanked out first, so a marker on the same line is still found.
+scrub='/home/[a-z]|/Users/[A-Za-z]|claude\.ai/(code/session|chat/|project/)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}(\.?([^0-9.]|$))|gh[pousr]_[A-Za-z0-9]{10,}|github_pat_|sk-ant-|xox[abp]-|AKIA[0-9A-Z]{12}'
+allowed='[A-Za-z0-9._%+-]*noreply@[A-Za-z0-9.-]+|git@github\.com|127\.0\.0\.1|0\.0\.0\.0'
+if grep -rnIE "$scrub" --exclude=test.sh --exclude='*.zip' . | sed -E "s/$allowed/_/g" | grep -E "$scrub"; then
   bad "private marker above (home path, email, chat URL, IP address or token)"
 else ok "no home paths, emails, chat URLs, IP addresses or tokens"; fi
 
@@ -85,19 +89,39 @@ if [ ! -f "$tpl" ]; then echo "skip (no project-docs next to skills)"
 elif python3 - "project-prd/SKILL.md" "$tpl" <<'PY2'
 import re, sys
 skill, tpl = sys.argv[1], sys.argv[2]
-sec = open(skill, encoding="utf-8").read().split("## 5. General PRD template", 1)[1]
-m = re.search(r"```markdown\n(.*?)\n```\n", sec, re.S)
-sys.exit(not m or m.group(1) + "\n" != open(tpl, encoding="utf-8").read())
+parts = open(skill, "rb").read().split(b"## 5. General PRD template", 1)
+if len(parts) < 2:
+    sys.exit("no '## 5. General PRD template' section")
+m = re.search(rb"```markdown\n(.*?)\n```\n", parts[1], re.S)
+if not m:
+    sys.exit("no ```markdown block in section 5")
+sys.exit(0 if m.group(1) + b"\n" == open(tpl, "rb").read() else "differs")
 PY2
 then ok "project-docs/templates/prd.md = project-prd's general PRD template"
 else bad "project-docs/templates/prd.md differs from the template in project-prd/SKILL.md section 5"; fi
 
 echo "== cross-references"
-# Every "<name> skill" mentioned in a SKILL.md is a skill folder here.
-refs=$(grep -ohE '\b(parallel-sessions|project-prd|data-model|stack-decision|[a-z]+-[a-z]+(-[a-z]+)?) skill\b' */SKILL.md | sed 's/ skill$//' | sort -u)
-missing=""
-for r in $refs; do [ -f "$r/SKILL.md" ] || missing="$missing $r"; done
-[ -z "$missing" ] && ok "named skills exist: $(echo $refs)" || bad "skills named but missing:$missing"
+# Every skill a SKILL.md names ("the data-model skill", "the stack-decision and data-model
+# skills") is a skill folder here. Hyphenated adjectives that aren't skill names are ignored.
+if out="$(python3 - 2>&1 <<'PY2'
+import glob, os, re, sys
+name = r"[a-z]+(?:-[a-z]+)+"
+ignore = {"read-only", "built-in", "per-milestone", "plan-first"}
+seen, missing = set(), set()
+for md in glob.glob("*/SKILL.md"):
+    text = open(md, encoding="utf-8").read()
+    for m in re.finditer(rf"`?({name})`?((?:,? (?:and|or) `?{name}`?)*) skills?\b", text):
+        for n in re.findall(name, m.group(1) + m.group(2)):
+            if n in ignore:
+                continue
+            seen.add(n)
+            if not os.path.isfile(os.path.join(n, "SKILL.md")):
+                missing.add(f"{n} (in {md})")
+if missing:
+    sys.exit("named but missing: " + ", ".join(sorted(missing)))
+print(" ".join(sorted(seen)))
+PY2
+)"; then ok "named skills exist: $out"; else bad "$out"; fi
 
 echo "== install.sh"
 if [ -n "${SKILLS_TEST_NO_INSTALL:-}" ]; then echo "skip (called from install.sh)"

@@ -5,8 +5,9 @@ The plan in order. Each milestone is something the owner can check by hand when 
 done. Acceptance checks are short and testable: a session's PR for that milestone is
 ready when they all pass, and automated checks are preferred wherever possible.
 Detail per milestone lives in its milestone PRD (project-prd skill), written shortly
-before the milestone starts. Delivery = a read-only acceptance run over these checks and
-the security checklist, then an annotated tag on main.
+before the milestone starts; its section 5 refines these checks and is the list the
+acceptance run uses. Delivery = a read-only acceptance run over that list and the
+security checklist, then an annotated tag on main.
 Status lives in control.md, not here; this file changes only when the plan changes.
 -->
 

@@ -1,6 +1,6 @@
 ---
 name: project-prd
-description: Use when writing or revising a PRD for a project that Claude Code sessions will build from: the general PRD or a per-milestone PRD.
+description: "Use when writing or revising a PRD for a project that Claude Code sessions will build from: the general PRD or a per-milestone PRD."
 ---
 
 # Project PRD
@@ -130,7 +130,7 @@ The guidance lines inside both templates are instructions to the writer: in the 
 - Every domain term in the document appears in the glossary, with one code name; no term has two Hebrew names or two code names.
 - Every story has a source and 3-6 observable criteria.
 - Nothing exceeds the agreed spec without the needs-a-decision flag.
-- Out of Scope has at least 3 items and includes specced-but-unpriced items.
+- Out of Scope has at least 3 items and includes specced-but-not-agreed items (with a client: unpriced).
 - Users-and-access and privacy sections are filled, not boilerplate.
 - No technical implementation language.
 - No English prose: outside IDs, code names, file paths and product names, every word in the document is Hebrew.

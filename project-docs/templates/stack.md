@@ -10,9 +10,9 @@ says what it replaces; the sections above are updated to match and the old row s
 
 ## 1. Summary
 
-## 2. Assumptions
+## 2. Assumptions (and any provisional points)
 
-<!-- And any provisional points, labeled provisional. -->
+<!-- Provisional points are labeled provisional. -->
 
 ## 3. Stack
 
@@ -26,9 +26,9 @@ never values) / backups / monitoring / external services
 
 <!-- One line per choice. -->
 
-## 5. Alternatives considered
+## 5. Alternatives considered (only when the default wasn't fully kept)
 
-<!-- Only when the default wasn't fully kept: a High/Medium/Low matrix on the criteria that matter. -->
+<!-- A High/Medium/Low decision matrix, only the criteria that matter. -->
 
 ## 6. Risks
 
