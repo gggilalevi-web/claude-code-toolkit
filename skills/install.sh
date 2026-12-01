@@ -2,7 +2,7 @@
 # Packages each skill folder (one with a SKILL.md) as <name>.zip for upload to claude.ai.
 # The ZIP holds the skill folder at its root, as the upload expects.
 # Usage: ./install.sh [OUT_DIR]   (default: this folder; *.zip is git-ignored here)
-# claude.ai skills can't be installed from a script; upload the ZIP by hand (see README.md).
+# claude.ai skills can't be installed from a script; upload each ZIP by hand (see README.md).
 set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 OUT="$(mkdir -p "${1:-$HERE}" && cd "${1:-$HERE}" && pwd)"
@@ -24,4 +24,4 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
 PY
   echo "$OUT/$name.zip"
 done
-echo "Upload: claude.ai > Customize > Skills > + > Create skill > Upload a skill."
+echo "Upload each ZIP above, one skill at a time: claude.ai > Customize > Skills > + > Create skill > Upload a skill."

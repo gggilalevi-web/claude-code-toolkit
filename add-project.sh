@@ -290,7 +290,7 @@ if ((!update)); then
 fi
 
 ((${#s_next[@]} == 0)) || next+=("${s_next[@]}")
-skill_step="upload the planning chat's skill once, from the computer you open claude.ai on: build the ZIP with skills/install.sh, then Customize > Skills > + > Create skill > Upload a skill (details: skills/README.md)"
+skill_step="upload the planning chat's skills once, from the computer you open claude.ai on: build the ZIPs with skills/install.sh (one per skill), then upload each: Customize > Skills > + > Create skill > Upload a skill (details: skills/README.md)"
 if ((update)); then
   ((!shared_new)) || next+=("$skill_step" "add a project: $HERE/add-project.sh <owner>/<repo>")
 else
