@@ -1,69 +1,48 @@
-# PRD: <project name>
+# PRD: <שם הפרויקט>
+גרסה <n> - <תאריך> - מסמכי מקור: <אפיון, הסכם, מסמך החלטות>
 
-<!--
-The product requirements: what is built, for whom, and why. Claude Code sessions build
-from this file, so keep it in the repo and change it here, never only in a chat.
-Write it in the language you think in; Hebrew is fine. Code, tables, columns, routes and
-files use the English code names from the glossary below, one name per term, everywhere.
-Per-milestone detail can live in a section per milestone or in prd-<milestone>.md.
--->
+## 1. מילון מונחים
+| מונח | שם בקוד | משמעות |
+|---|---|---|
+| לקוח | `client` | מי שמזמין שירות מהעסק |
+| הקפאה | `freeze` | ... |
 
-- Owner: <name or role>
-- Last updated: <YYYY-MM-DD>
+גם ערכי סטטוס וסוג מקבלים שם בקוד: פעיל = `active`.
 
-## Problem
+## 2. סקירה
+שניים-שלושה משפטים: מהי המערכת, איזו בעיה היא פותרת, מי משתמש בה. בלי מילות שיווק.
 
-<!-- Who has the problem, what it costs them today, in two or three sentences. -->
+## 3. מטרות
+שלוש עד שש מטרות, כל אחת מדויקת וניתנת לבדיקה ("המנהלת רואה במסך אחד את כל הלקוחות עם חוב פתוח", ולא "ניהול חובות טוב יותר").
 
-## Users and roles
+## 4. משתמשים והרשאות
+לכל סוג משתמש (כולל אוטומציות שפועלות על המערכת): מה הוא עושה, מה מותר לו לראות ולשנות, ומה אסור לו לראות.
 
-<!-- One line per role: who they are and what they need to do. These roles drive access control. -->
+## 5. סיפורי משתמש
+### US-001: <כותרת קצרה>
+**מקור:** אפיון §x.y | החלטה <תאריך>
+**סיפור:** בתור <משתמש>, אני רוצה <פעולה> כדי ש<תוצאה>.
+**קריטריוני קבלה:**
+- [ ] קריטריון שאפשר לראות ולבדוק
 
-| Role | Code name | What they do |
-| :- | :- | :- |
-| <role> | `<role_code>` | <one line> |
+(שלושה עד שישה קריטריונים לכל סיפור.)
 
-## Glossary
+## 6. כללי עסק
+כללים ממוספרים שהמערכת אוכפת בכל מסך: תזמונים, תנאים, חישובים, הגדרות סטטוס, כללי לוח שנה.
+- BR-1: כאשר <תנאי>, המערכת <תוצאה נצפית>.
 
-<!--
-One English code name per domain term. Sessions use exactly this name in code, the schema
-(erd.md) and the UI keys, so the same thing is never called two names. Add a row before a
-new term appears in code; rename only here first.
--->
+## 7. דרישות פונקציונליות
+התנהגויות ברמת המערכת שלא כוסו בסיפורים או בכללים: התראות, משימות מתוזמנות, חיבורים למערכות אחרות כפי שהמשתמש רואה אותם, טיפול בשגיאות.
+- FR-1: ...
 
-| Hebrew term | Code name | Meaning |
-| :- | :- | :- |
-| לקוח | `customer` | <what it means in this project> |
-| הזמנה | `order` | <...> |
+## 8. פרטיות וטיפול במידע
+ברמת המוצר בלבד: איזה מידע אישי נאסף ולמה הוא נחוץ, מי רואה אותו, כמה זמן הוא נשמר, מה הלקוח יכול לייצא או למחוק, ומה לעולם לא מופיע בהודעות ובהתראות.
 
-## Scope
+## 9. מחוץ להיקף
+חובה, לפחות שלושה פריטים. כולל פריטים שאופיינו ולא סוכמו (מול לקוח: לא תומחרו) ופיצ'רים שנדחו בכוונה לשלב מאוחר, כל אחד עם שורת נימוק.
 
-### In
+## 10. קריטריוני הצלחה
+עד חמישה סימנים לכך שהמערכת שנמסרה עושה את עבודתה (לא מדדים עסקיים).
 
-<!-- Features as short, testable statements. Number them (F1, F2, ...) so milestones and prompts can refer to them. -->
-
-- F1: <the user can ...>
-
-### Out
-
-<!-- What this project explicitly does not do, at least for now. Saves arguments later. -->
-
-## Flows
-
-<!-- The main user flows, step by step. One subsection per flow. -->
-
-## Data
-
-<!-- The entities and what must be kept about them. The schema itself lives in erd.md. -->
-
-## Integrations
-
-<!-- External systems, what goes in and out, who owns the credentials (never the keys themselves). -->
-
-## Non-functional
-
-<!-- Privacy and personal data, permissions, performance, languages and RTL, accessibility, backups. -->
-
-## Open questions
-
-<!-- Move each one to control.md "Open decisions" once someone has to decide it. -->
+## 11. שאלות פתוחות
+בחלוקה: שאלות לבעלת הפרויקט, ושאלות ללקוח שלה אם יש. אם אין שאלות: "אין כרגע."

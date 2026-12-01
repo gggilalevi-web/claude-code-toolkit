@@ -194,7 +194,7 @@ inst=$(sed -n '/^Installed now:/,/^Already there:/p' <<<"$out")
 case $inst in *session-autostart*claude-retry*"s command ($S_FILE)"*"clone of github.com/acme/widget"*"PR https"*"on session-autostart's list"*) ok "fresh server: installed now: shared parts, clone, PR, list" ;; *) bad "fresh server summary: $out" ;; esac
 has "fresh server: next step, merge the PR, then pull once" "merge the sessions-kit PR https://github.com/acme/widget/pull/1 (or tell the planning chat it is done: it merges on your approval word), then once: git -C $WORK/widget pull"
 has "fresh server: next step, the line to add to .bashrc" "add this line to $H/.bashrc, then open a new terminal:  [ -f \"$S_FILE\" ] && . \"$S_FILE\""
-has "fresh server: next step, upload the skill" "upload the planning chat's skill once"
+has "fresh server: next step, upload the skill" "upload the planning chat's skills once"
 has "fresh server: next step, the planning chat" "in the planning chat"
 nx=$(sed -n '/^Next step:/,$p' <<<"$out")
 case $nx in *"merge the sessions-kit PR"*"add this line"*) ok "fresh server: the merge comes first" ;; *) bad "fresh server: next step order: $nx" ;; esac
@@ -204,7 +204,7 @@ check "second project: exit 0" 0 "$rc"
 case $calls in "gh repo clone git@github.com:acme/gizmo.git gizmo|sessions-kit/install.sh $WORK/gizmo"*) ok "second project: no shared installer, cloned into ./gizmo" ;; *) bad "second project calls: $calls" ;; esac
 check "second project: one line for the shared parts" 1 "$(grep -c '^Shared parts: already on this server (session-autostart, claude-retry, s command)$' <<<"$out")"
 hasnt "second project: no shared step printed" "==> claude-retry"
-hasnt "second project: no skill upload step" "upload the planning chat's skill"
+hasnt "second project: no skill upload step" "upload the planning chat's skills"
 
 rm "$STUBS/units/claude-retry.service"
 run add-project.sh acme/gadget
@@ -219,7 +219,7 @@ run add-project.sh --update-server
 check "--update-server, a part missing: exit 0" 0 "$rc"
 has "--update-server, a part missing: installed now" $'Installed now:\n  - claude-retry\nAlready there:'
 has "--update-server, a part missing: next step, add a project" "add a project: $FAKE/add-project.sh <owner>/<repo>"
-has "--update-server, a part missing: next step, the skill" "upload the planning chat's skill once"
+has "--update-server, a part missing: next step, the skill" "upload the planning chat's skills once"
 run add-project.sh --update-server --dry-run
 check "--update-server --dry-run: exit 0" 0 "$rc"
 check "--update-server --dry-run: runs nothing" "" "$calls"

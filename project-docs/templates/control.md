@@ -30,6 +30,13 @@ Keep it short and current; history is in git.
 | What | Waiting for | Since |
 | :- | :- | :- |
 
+## Temporary wrappers
+
+<!-- Calls to something not merged yet, each behind one small local wrapper with the agreed signature. All closed (switched to the real code) before the acceptance run. -->
+
+| Wrapper | Stands in for | Session that closes it |
+| :- | :- | :- |
+
 ## Next
 
 <!-- The next few sessions in order, one line each. -->
