@@ -3,16 +3,18 @@
 - Branch: s/skills-full-method
 - Allowed scope: skills/**; README.md and GETTING-STARTED.md where they describe the skills; project-docs/README.md, project-docs/test.sh, project-docs/templates/**; add-project.sh's skill-upload message and its root test.sh lines (reply 001)
 - IDs: skills-full-method
-- Status: in progress
+- Status: waiting
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
+1. PR #10 ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/10. Merge? Recommendation: yes. After the merge, re-upload the four skill ZIPs to claude.ai (Open item 1); Open items 2-4 are your decisions, each with a recommendation.
 
 ## Log
 - claimed; plan written
 - reply 001 received (plan approved; Ctrl+Z fix by SIGCONT; one glossary cell; add-project.sh message allowed)
 - Part A, Part B, templates, tests, docs done; all checks pass
 - fable-reviewer pass: 15 findings; 12 fixed, 3 left for the owner (Open items 2-4); all checks pass again
+- PR #10 opened, waiting for merge approval
 
 ## What changed
 - **skills/parallel-sessions/SKILL.md** (numbering of rules 1-16 unchanged):
