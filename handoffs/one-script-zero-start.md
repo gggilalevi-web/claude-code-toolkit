@@ -3,15 +3,17 @@
 - Branch: s/one-script-zero-start
 - Allowed scope: add-project.sh, setup-server.sh, test.sh, README.md, GETTING-STARTED.md; skills/parallel-sessions/SKILL.md, skills/README.md, skills/test.sh; tool READMEs where they name the root scripts; a new internal file for shared server-setup logic if needed
 - IDs: one-script-zero-start
-- Status: in progress
+- Status: waiting
 <!-- Status values: in progress | waiting | done | blocked. "waiting" = questions below, reply comes via the plan branch. -->
 
 ## Waiting for
+1. PR #9 ready: https://github.com/gggilalevi-web/claude-code-toolkit/pull/9. Merge? Recommendation: yes. After the merge, re-upload the skill ZIP to claude.ai.
 
 ## Log
 - claimed; plan written
 - reply 001 received (plan approved; plus the one-line start, four-step checklist, identity check)
-- script, tests, skill, docs done; all checks pass; fable-reviewer pass
+- script, tests, skill, docs done; all checks pass; fable-reviewer pass; its 10 findings fixed
+- PR #9 opened, waiting for merge approval
 
 ## What changed
 - `add-project.sh` is the only install script. Order: arguments (exit 2) → requirements (missing: the full list, exit 1, nothing installed or cloned, also with `--dry-run` and `--update-server`) → the project argument checked without changes (missing path, other folder, worktree stop here) → shared parts → clone → sessions-kit PR → session-autostart list → summary.
