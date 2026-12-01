@@ -6,42 +6,30 @@
 
 **פעם ראשונה? מתחילים ב-[GETTING-STARTED.md](GETTING-STARTED.md).**
 
-ההתקנה היא שני סקריפטים בשורש ה-repo. שניהם בודקים קודם מה חסר ונעצרים עם הודעה ברורה. שניהם בטוחים להרצה חוזרת, לא עורכים קובצי rc, ומקבלים `--dry-run` שמדפיס כל צעד בלי להריץ אותו. בסוף כל הרצה מודפס סיכום בשלוש קבוצות: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
+ההתקנה היא סקריפט אחד, `add-project.sh`, שמריצים פעם אחת לכל פרויקט. הוא בודק קודם מה חסר ונעצר עם רשימה ברורה, לפני שהוא מתקין או משכפל משהו. בפעם הראשונה בשרת הוא מתקין גם את החלקים שכל הפרויקטים חולקים. הוא בטוח להרצה חוזרת, לא עורך קובצי rc, ומקבל `--dry-run` שמדפיס כל צעד בלי להריץ אותו. בסוף כל הרצה מודפס סיכום בשלוש קבוצות: מה הותקן עכשיו, מה כבר היה, ומה הצעד הבא.
 
-## פתיחת פרויקט חדש: צ'קליסט
+## פתיחת פרויקט חדש: ארבעה צעדים
 
-ה-toolkit משוכפל ל-`~/projects/claude-code-toolkit`, ליד הפרויקטים. במיקום אחר מחליפים את הנתיב בפקודות. אף פקודה כאן לא מתחילה ב-`cd` לסקריפט: ‏`cd` נכנס לתיקייה, והסקריפט רץ עם הנתיב שלו (או `./` מתוך התיקייה שלו).
+אלה אותם ארבעה צעדים שהצ'אט המתכנן נותן כשמתחילים איתו מאפס.
 
-**פעם אחת לכל שרת**
+1. פותחים repo ב-GitHub עם README: https://github.com/new. ‏repo ציבורי פירושו שכל מה שנכנס אליו גלוי לכל אחד.
+2. בשרת, שורה אחת. היא יוצרת את `~/projects` ונכנסת אליה (לשם ישוכפל הפרויקט), משכפלת את ה-toolkit אם הוא עוד לא שם, ומריצה את `add-project.sh`. מחליפים את `<owner>/<repo>` ב-repo שלכם:
 
-- [ ] ‏`mkdir -p ~/projects && cd ~/projects && git clone https://github.com/gggilalevi-web/claude-code-toolkit.git`
-- [ ] ‏`cd ~/projects/claude-code-toolkit && ./setup-server.sh`. אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש.
-- [ ] מעלים את ה-skill לצ'אט המתכנן: [skills](skills/README.md).
-- [ ] אחרי כל `git pull` של ה-toolkit מריצים שוב `./setup-server.sh`.
+   ```bash
+   mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
+   ```
 
-**לכל פרויקט חדש**
+   השורה עצמה צריכה רק `git`. הסקריפט בודק את שאר הדרישות ומדפיס מה חסר, מתקין בפעם הראשונה את החלקים המשותפים, משכפל את ה-repo, פותח בו PR עם sessions-kit, ורושם את ה-repo להפעלה אוטומטית של סשנים. אם הוא מדפיס שורה ל-`~/.bashrc`, מוסיפים אותה ופותחים טרמינל חדש.
+3. נותנים לצ'אט המתכנן גישה לקריאה ולדחיפה ל-repo: פרויקט ב-claude.ai שה-repo מחובר אליו וה-skill פעיל בו (העלאת ה-skill, פעם אחת: [skills](skills/README.md)).
+4. חוזרים לצ'אט ואומרים שזה בוצע, או מדביקים את מה שהסקריפט הדפיס אם הוא נעצר. הצ'אט בודק את ה-PR של sessions-kit, ממזג אותו אחרי מילת האישור, ומבקש להריץ `git pull` פעם אחת ב-checkout שבשרת. מכאן הצ'אט כותב פרומפטים ומשחרר סשנים, ובשרת לא צריך לעשות כלום.
 
-- [ ] פותחים repo ב-GitHub (ריק או עם README). לא משכפלים אותו ידנית: הסקריפט משכפל.
-- [ ] בשרת: `cd ~/projects && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>`. נוצרים `~/projects/<repo>`, ‏PR של sessions-kit, והרשמה ל-session-autostart.
-- [ ] ממזגים את ה-PR (או כותבים "מאשרת" לצ'אט המתכנן).
-- [ ] פעם אחת: `cd ~/projects/<repo> && git pull`, כדי ש-`start.sh` יהיה ב-checkout שממנו session-autostart מפעיל סשנים.
-- [ ] פותחים צ'אט ב-claude.ai ושואלים "מה עושים היום?". מכאן הצ'אט כותב פרומפטים ומשחרר סשנים; בשרת לא צריך לעשות כלום, וכל סשן נבנה מ-`origin/main` העדכני.
+## ‏`add-project.sh`
 
-## ‏`setup-server.sh`: פעם אחת לכל שרת
+מקבל נתיב ל-repo שכבר נמצא בשרת, כתובת GitHub (‏https או `git@`) או `owner/repo`. כל הרצה עוברת על אותם שלבים:
 
-מתקין את מה שכל הפרויקטים בשרת חולקים: את session-autostart ואת claude-retry כשירותי systemd של המשתמש, ואת פקודת `s`. לפני כן הוא בודק שיש systemd user services, ‏git, ‏gh מחובר, ‏tmux, ‏python3, ‏curl, ‏jq ו-claude. הרצה שנייה מעדכנת: היא מריצה שוב את המתקין של כל כלי. בקובצי ה-rc הוא לא נוגע. הוא רק בודק אם `~/.bashrc` כבר טוען את `s`, ואם לא, מדפיס את השורה שצריך להוסיף.
-
-```bash
-mkdir -p ~/projects && cd ~/projects
-git clone https://github.com/gggilalevi-web/claude-code-toolkit.git
-cd claude-code-toolkit
-./setup-server.sh --dry-run   # רק מדפיס את הצעדים
-./setup-server.sh
-```
-
-## ‏`add-project.sh`: פעם אחת לכל פרויקט
-
-מקבל נתיב ל-repo שכבר נמצא בשרת, כתובת GitHub (‏https או `git@`) או `owner/repo`. כתובת או `owner/repo` הוא משכפל לתיקייה הנוכחית, בשם ה-repo. אם התיקייה כבר קיימת והיא clone של אותו repo, הוא משתמש בה. אם יש בה משהו אחר, הוא נעצר. אחר כך הוא מתקין את sessions-kit לתוך ה-repo (ב-PR שנפתח שם, וה-checkout לא מחליף ענף) ומוסיף את ה-repo לרשימה ש-session-autostart עוקב אחריה. אם `setup-server.sh` עוד לא רץ בשרת, הוא אומר להריץ אותו קודם.
+1. **דרישות**: systemd user services, ‏git, ‏gh מחובר, ‏tmux, ‏python3, ‏curl, ‏jq ו-claude. אם משהו חסר, הוא מדפיס את כל הרשימה ונעצר לפני שהוא מתקין או משכפל משהו.
+2. **החלקים המשותפים**, פעם אחת לשרת: session-autostart ו-claude-retry כשירותי systemd של המשתמש, ופקודת `s`. מה שחסר מותקן עכשיו. אם הכול כבר שם, הוא אומר את זה בשורה אחת. בקובצי ה-rc הוא לא נוגע: אם `~/.bashrc` עוד לא טוען את `s`, הוא מדפיס את השורה שצריך להוסיף.
+3. **הפרויקט**: כתובת או `owner/repo` הוא משכפל לתיקייה הנוכחית, בשם ה-repo. אם התיקייה כבר קיימת והיא clone של אותו repo, הוא משתמש בה. אם יש בה משהו אחר, הוא נעצר. אחר כך הוא מתקין את sessions-kit לתוך ה-repo (ב-PR שנפתח שם, וה-checkout לא מחליף ענף) ומוסיף את ה-repo לרשימה ש-session-autostart עוקב אחריה.
 
 ```bash
 cd ~/projects
@@ -49,7 +37,9 @@ cd ~/projects
 ~/projects/claude-code-toolkit/add-project.sh my-org/my-repo
 ```
 
-הצעד הבא שהוא מדפיס: למזג את ה-PR, להריץ `git pull` ב-checkout, ולפתוח צ'אט מתכנן ב-claude.ai ולשאול מה עושים היום. את ה-skill לצ'אט המתכנן מעלים פעם אחת, בנפרד: [skills](skills/README.md).
+הצעד הבא שהוא מדפיס: למזג את ה-PR של sessions-kit (או לומר לצ'אט המתכנן שזה בוצע), ואז להריץ `git pull` פעם אחת ב-checkout.
+
+**עדכון ה-toolkit**: אחרי `git pull` בתיקיית ה-toolkit מריצים `~/projects/claude-code-toolkit/add-project.sh --update-server`. הוא מריץ שוב את המתקינים של החלקים המשותפים, בלי פרויקט.
 
 ## מה בפנים
 
@@ -61,7 +51,7 @@ cd ~/projects
 | [`skills`](skills/) | skill ל-claude.ai בשם `parallel-sessions`, שמלמד את הצ'אט המתכנן לנהל את הסשנים דרך sessions-kit. הפרומפטים נכתבים לענף `plan` ולא מודבקים בצ'אט. התוכנית היומית בנויה כתור, וההערכות מבוססות על הנתונים של `stats.sh`. הצ'אט עונה בעצמו על שאלות טכניות ומעביר לבעלים רק החלטות עסקיות. הוא ממזג רק אחרי אישור מפורש ועוקב ברקע אחרי סשנים שנתקעו. ‏`install.sh` אורז ZIP להעלאה | חשבון claude.ai עם skills והרצת קוד. ‏sessions-kit מותקן ב-repo. ‏python3 לאריזה |
 | [`project-docs`](project-docs/) | תבניות למסמכים שהשיטה שומרת ב-repo ולא בצ'אט: ‏`prd.md` עם מילון מונחים (מונח בעברית, שם קוד אחד באנגלית), ‏`erd.md` עם תרשים Mermaid, ‏`stack.md` עם החלטות מתוארכות, ‏`milestones.md` עם בדיקות קבלה, ו-`control.md`, מסמך הבקרה החי (סטטוס, החלטות פתוחות, מה חסום). ‏`install.sh` מעתיק אותן ל-`docs/` בלי לדרוס קבצים קיימים | bash |
 
-המתקינים של כל כלי נשארים בתיקייה שלו, לשימוש פנימי ולאפשרויות מתקדמות. הפרטים ב-README של הכלי. ‏`./test.sh` בשורש בודק את שני הסקריפטים ואת הקישורים בקובצי ה-Markdown, ולכל כלי יש `test.sh` משלו.
+המתקינים של כל כלי נשארים בתיקייה שלו, לשימוש פנימי ולאפשרויות מתקדמות. הפרטים ב-README של הכלי. ‏`./test.sh` בשורש בודק את `add-project.sh`, את השורה האחת (זהה ב-README, ב-GETTING-STARTED וב-skill), ואת הקישורים בקובצי ה-Markdown. לכל כלי יש `test.sh` משלו.
 
 ## רישיון
 

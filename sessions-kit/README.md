@@ -58,7 +58,7 @@ Optional add-on: [`session-autostart`](../session-autostart/) starts a released 
 
 ## Install
 
-Normally installed via the root scripts: `./add-project.sh <repo>` at the toolkit root runs this installer for a repo, and `./setup-server.sh` installs the `s` command (see the [root README](../README.md)). By hand:
+Normally installed by the toolkit's one install script: `add-project.sh <repo>` at the toolkit root runs this installer for a repo, and installs the `s` command the first time (see the [root README](../README.md)). By hand:
 
 ```bash
 git clone https://github.com/gggilalevi-web/claude-code-toolkit.git

@@ -67,9 +67,9 @@ no `start.sh`, is refused. `test.sh` proves this with hostile names (see "Tests"
   has a `package.json`, npm too (start.sh runs `npm install` in new worktrees).
 
 ## Install / update
-Normally installed via the root scripts: `./setup-server.sh` at the toolkit root installs
-the service with an empty repos file, and `./add-project.sh <repo>` adds each repo to it
-(see the [root README](../README.md)). By hand:
+Normally installed by the toolkit's one install script: `add-project.sh <repo>` at the
+toolkit root installs the service with an empty repos file the first time, then adds each
+repo to it (see the [root README](../README.md)). By hand:
 
 Run from a normal login shell (where `s`, `claude` and `tmux` work), with the main checkout
 of each repo to watch:
@@ -109,7 +109,8 @@ restart; the journal logs the new list (`repos: ...`).
   The journal logs the repo as unusable once, and as recovered once the PR is merged and
   the checkout pulled.
 - **Start with no repos**: `./session-autostart.sh --init-repos` creates the file with
-  comments only (what `setup-server.sh` does); the service is idle until a repo is added.
+  comments only (what `add-project.sh` does before installing the service); the service is
+  idle until a repo is added.
 - **Remove a repo**: delete its line.
 
 State is kept per repo folder name, so two repos with the same folder name can't both be
