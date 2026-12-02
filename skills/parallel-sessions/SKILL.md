@@ -33,6 +33,11 @@ Why: in a real rehearsal the session waited for the owner to type `s 1` because 
 When the owner starts a new project, or names a repo you have not verified, assume nothing: not that a GitHub repo exists, not that the toolkit is on the server, not that anything is installed. The only thing known to exist is this skill.
 
 - **Find the stage by checking, not by asking.** Try to attach the repo and look, silently, for the orphan `plan` branch, `docs/sessions.md`, `scripts/session/start.sh`, `.claude/hooks/wait-for-reply.sh` and the Working method section in `CLAUDE.md`. No repo, no access, or the channel missing: stage A. The channel present on `main`: stage B.
+- **`add-project.sh` clones into the folder it is run from**, so it must run from the owner's projects folder: the one that holds their projects, normally where the toolkit is cloned, `~/projects` unless they keep them elsewhere. Why: an owner ran it from another folder and the project landed in the wrong place.
+  - Never give a bare `add-project.sh <owner>/<repo>`. For the first project and every later one, give one complete line that starts with `cd` into the projects folder (stage A step 2).
+  - If the owner keeps projects somewhere else, ask once where, and use that folder in the line instead of `~/projects`.
+  - When they paste the output, check the path in the summary line `clone of <owner>/<repo> at <path>`. If it is not inside the projects folder, say so at once, with the fix: move the folder into the projects folder; delete the old path's line from `~/.config/session-autostart/repos` (the automatic start keeps state per folder name, so it refuses the new path while the old line is there); then run `add-project.sh <new path>` again so the automatic start is registered for the new path.
+  - `--update-server` takes no project and runs from anywhere.
 - **Stage A, getting started.** Give the owner one short numbered checklist in their language, each step with its exact command or link, adapted to what already exists (leave out what is done). Then wait. Write no prompts and no project documents yet.
   1. Create the repo on GitHub with a README: https://github.com/new. If they choose public: everything committed is readable by anyone.
   2. On the server, one line. It creates `~/projects` and works there (the project is cloned into it), clones the toolkit the first time, then runs `add-project.sh` with their `owner/repo` in place of `<owner>/<repo>`:
@@ -41,10 +46,16 @@ When the owner starts a new project, or names a repo you have not verified, assu
      mkdir -p ~/projects && cd ~/projects && { [ -d claude-code-toolkit ] || git clone https://github.com/gggilalevi-web/claude-code-toolkit.git; } && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
      ```
 
+     On a server that already has the toolkit, the shorter line:
+
+     ```bash
+     cd ~/projects && ~/projects/claude-code-toolkit/add-project.sh <owner>/<repo>
+     ```
+
      The line itself needs only `git`. What it does, in one line: checks the requirements and lists what is missing, installs the shared parts the first time, clones the repo, opens a PR with sessions-kit, registers the repo for automatic session start. If it prints a line for `~/.bashrc`, add it and open a new terminal.
   3. Give this chat read and push access to the repo.
   4. Come back and say it is done, or paste what the script printed if it stopped.
-- **When the owner comes back, verify it yourself.** The sessions-kit PR exists: read it, ask for the approval word (rule 10), merge it. The channel is on `main` and the `plan` branch exists. Then one line to the owner: run `git pull` once in the checkout on the server (`git -C ~/projects/<repo> pull`), because the automatic start runs from that checkout. If the script stopped, read its message and give the single next step: the message names what is missing.
+- **When the owner comes back, verify it yourself.** The sessions-kit PR exists: read it, ask for the approval word (rule 10), merge it. The channel is on `main` and the `plan` branch exists. Then one line to the owner: run `git pull` once in the checkout on the server (`git -C ~/projects/<repo> pull`, with their projects folder if it is another), because the automatic start runs from that checkout. If the script stopped, read its message and give the single next step: the message names what is missing.
 - **Stage B, the project files.** Only now: write the project documents from the owner's brief and the project-docs templates, on a branch; open a PR; merge on the approval word. They live in the repo, never only in chat. In this order, each with its skill:
   1. Stack, `docs/stack.md` (stack-decision skill): confirm the owner's default, or decide.
   2. PRD with the glossary, `docs/prd.md` (project-prd skill).
